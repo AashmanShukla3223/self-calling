@@ -24,18 +24,32 @@ import java.util.List;
 /** Permission center: shows status of each permission the app uses. */
 public class PermissionCenterActivity extends Activity {
 
-    // permission groups: label, manifest permission, rationale
-    private static final String[][] PERMS = {
-            {"Place calls", android.Manifest.permission.CALL_PHONE, "Needed to place self-calls through Telecom"},
-            {"Answer calls", android.Manifest.permission.ANSWER_PHONE_CALLS, "Needed to auto-answer simulated incoming calls (Android 8+)"},
-            {"Read phone numbers", android.Manifest.permission.READ_PHONE_NUMBERS, "Needed to query the telecom account (Android 11+)"},
-            {"Receive SMS", android.Manifest.permission.RECEIVE_SMS, "Needed for SMS auto-reply to work"},
-            {"Send SMS", android.Manifest.permission.SEND_SMS, "Needed to send auto-replies and SMS shortcut steps"},
-            {"Record audio", android.Manifest.permission.RECORD_AUDIO, "Needed for live mic voice in calls"},
-            {"Read contacts", android.Manifest.permission.READ_CONTACTS, "Needed to import presets from contacts"},
-            {"Camera", android.Manifest.permission.CAMERA, "Needed for video call identities"},
-            {"Exact alarms", android.Manifest.permission.SCHEDULE_EXACT_ALARM, "Needed for delayed incoming calls after long waits"},
-            {"Post notifications", android.Manifest.permission.POST_NOTIFICATIONS, "Needed for pending-call notifications"},
+    // permission groups: {labelRes, rationaleRes}
+    private static final int[][] PERMS = {
+            {R.string.perm_place_calls, R.string.perm_place_calls_why},
+            {R.string.perm_answer_calls, R.string.perm_answer_calls_why},
+            {R.string.perm_read_numbers, R.string.perm_read_numbers_why},
+            {R.string.perm_receive_sms, R.string.perm_receive_sms_why},
+            {R.string.perm_send_sms, R.string.perm_send_sms_why},
+            {R.string.perm_record_audio, R.string.perm_record_audio_why},
+            {R.string.perm_read_contacts, R.string.perm_read_contacts_why},
+            {R.string.perm_camera, R.string.perm_camera_why},
+            {R.string.perm_exact_alarms, R.string.perm_exact_alarms_why},
+            {R.string.perm_post_notifications, R.string.perm_post_notifications_why},
+    };
+
+    // manifest permission names, parallel to PERMS
+    private static final String[] PERM_NAMES = {
+            android.Manifest.permission.CALL_PHONE,
+            android.Manifest.permission.ANSWER_PHONE_CALLS,
+            android.Manifest.permission.READ_PHONE_NUMBERS,
+            android.Manifest.permission.RECEIVE_SMS,
+            android.Manifest.permission.SEND_SMS,
+            android.Manifest.permission.RECORD_AUDIO,
+            android.Manifest.permission.READ_CONTACTS,
+            android.Manifest.permission.CAMERA,
+            android.Manifest.permission.SCHEDULE_EXACT_ALARM,
+            android.Manifest.permission.POST_NOTIFICATIONS,
     };
 
     private ActivityPermissionCenterBinding b;
@@ -67,16 +81,17 @@ public class PermissionCenterActivity extends Activity {
 
     private void reload() {
         b.permList.removeAllViews();
-        for (String[] p : PERMS) {
-            String label = p[0];
-            String perm = p[1];
-            String rationale = p[2];
+        for (int i = 0; i < PERMS.length; i++) {
+            String label = getString(PERMS[i][0]);
+            String perm = PERM_NAMES[i];
+            String rationale = getString(PERMS[i][1]);
             boolean granted = checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
 
             View row = LayoutInflater.from(this).inflate(android.R.layout.simple_list_item_2, b.permList, false);
             TextView t1 = row.findViewById(android.R.id.text1);
             TextView t2 = row.findViewById(android.R.id.text2);
-            t1.setText(label + "  —  " + (granted ? "GRANTED" : "NOT GRANTED"));
+            t1.setText(label + "  —  " + getString(
+                    granted ? R.string.perm_granted_label : R.string.perm_not_granted_label));
             t1.setTextColor(granted
                     ? getResources().getColor(R.color.text_primary)
                     : getResources().getColor(R.color.text_secondary));
@@ -98,7 +113,7 @@ public class PermissionCenterActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         reload();
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, "Permission granted", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.perm_toast_granted, Toast.LENGTH_SHORT).show();
         }
     }
 

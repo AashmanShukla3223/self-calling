@@ -83,10 +83,10 @@ public class ShortcutEditorActivity extends Activity {
         b.btnBulkAdd.setOnClickListener(v -> {
             boolean[] checked = new boolean[names.size()];
             new AlertDialog.Builder(this)
-                    .setTitle("Add multiple presets as steps")
+                    .setTitle(R.string.shortcut_editor_add_multiple)
                     .setMultiChoiceItems(names.toArray(new String[0]), checked,
                             (d, w, isChecked) -> checked[w] = isChecked)
-                    .setPositiveButton("Add", (d, w) -> {
+                    .setPositiveButton(R.string.action_add, (d, w) -> {
                         int baseDelay = steps.isEmpty() ? 0 : steps.get(steps.size() - 1).delaySec + 60;
                         int added = 0;
                         for (int i = 0; i < checked.length; i++) {
@@ -116,7 +116,7 @@ public class ShortcutEditorActivity extends Activity {
             if (save()) {
                 if (com.parallax.selfcalling.util.ShortcutRunner.run(this, setId)
                         == com.parallax.selfcalling.util.ShortcutRunner.RunResult.OK) {
-                    Toast.makeText(this, "Scheduled", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.action_scheduled, Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -170,12 +170,14 @@ public class ShortcutEditorActivity extends Activity {
 
             TextView sub = new TextView(this);
             if (st.type.equals(com.parallax.selfcalling.util.ShortcutStep.TYPE_MESSAGE)) {
-                sub.setText("delay " + st.delaySec + "s · \"" + st.messageText + "\"");
+                sub.setText(getString(R.string.step_delay_subtitle, st.delaySec, st.messageText));
             } else if (st.type.equals(com.parallax.selfcalling.util.ShortcutStep.TYPE_OUTGOING)) {
-                sub.setText("delay " + st.delaySec + "s · outgoing call");
+                sub.setText(getString(R.string.step_delay_outgoing, st.delaySec));
             } else {
-                String rt = st.ringTimeoutSec >= 0 ? (st.ringTimeoutSec + "s ring") : "global ring";
-                sub.setText("delay " + st.delaySec + "s · " + rt);
+                String rt = st.ringTimeoutSec >= 0
+                        ? getString(R.string.step_ring_seconds, st.ringTimeoutSec)
+                        : getString(R.string.step_ring_global);
+                sub.setText(getString(R.string.step_delay_ring, st.delaySec, rt));
             }
             sub.setTextColor(getResources().getColor(R.color.text_secondary));
             card.addView(sub);
@@ -183,16 +185,16 @@ public class ShortcutEditorActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             android.widget.Button edit = new android.widget.Button(this);
-            edit.setText("Edit");
+            edit.setText(R.string.item_shortcut_edit);
             edit.setOnClickListener(v -> editStep(idx));
             android.widget.Button dup = new android.widget.Button(this);
-            dup.setText("Dup");
+            dup.setText(R.string.shortcut_btn_dup);
             dup.setOnClickListener(v -> {
                 steps.add(idx + 1, new ShortcutStep(st.snapshot, st.delaySec, st.type, st.messageText, st.ringTimeoutSec, st.autoAnswerSec));
                 refreshSteps();
             });
             android.widget.Button up = new android.widget.Button(this);
-            up.setText("▲");
+            up.setText(R.string.shortcut_btn_move_up);
             up.setOnClickListener(v -> {
                 if (idx > 0) {
                     ShortcutStep moved = steps.remove(idx);
@@ -201,7 +203,7 @@ public class ShortcutEditorActivity extends Activity {
                 }
             });
             android.widget.Button dn = new android.widget.Button(this);
-            dn.setText("▼");
+            dn.setText(R.string.shortcut_btn_move_down);
             dn.setOnClickListener(v -> {
                 if (idx < steps.size() - 1) {
                     ShortcutStep moved = steps.remove(idx);
@@ -210,7 +212,7 @@ public class ShortcutEditorActivity extends Activity {
                 }
             });
             android.widget.Button del = new android.widget.Button(this);
-            del.setText("Remove");
+            del.setText(R.string.shortcut_btn_remove);
             del.setOnClickListener(v -> {
                 steps.remove(idx);
                 refreshSteps();
@@ -234,43 +236,48 @@ public class ShortcutEditorActivity extends Activity {
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
         final EditText delay = new EditText(this);
-        delay.setHint("Delay seconds from run start");
+        delay.setHint(R.string.hint_delay_seconds);
         delay.setText(String.valueOf(st.delaySec));
         final EditText msg = new EditText(this);
-        msg.setHint("Message text (SMS steps only)");
+        msg.setHint(R.string.hint_message_text);
         msg.setText(st.messageText);
         final android.widget.Spinner typeSpin = new android.widget.Spinner(this);
         ArrayAdapter<String> ta = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
-                new String[]{"Call", "Message", "Outgoing"});
+                new String[]{getString(R.string.shortcut_step_type_call),
+                        getString(R.string.shortcut_step_type_message),
+                        getString(R.string.shortcut_step_type_outgoing)});
         ta.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         typeSpin.setAdapter(ta);
         int curSel = st.type.equals(com.parallax.selfcalling.util.ShortcutStep.TYPE_MESSAGE) ? 1
                 : st.type.equals(com.parallax.selfcalling.util.ShortcutStep.TYPE_OUTGOING) ? 2 : 0;
         typeSpin.setSelection(curSel);
         container.addView(new android.widget.TextView(this) {{
-            setText("Type");
+            setText(R.string.shortcut_step_type);
             setTextColor(getResources().getColor(R.color.text_primary));
         }});
         container.addView(typeSpin);
         container.addView(delay);
         final EditText rt = new EditText(this);
-        rt.setHint("Ring timeout seconds (-1 = global, 0 = never)");
+        rt.setHint(R.string.hint_ring_timeout);
         rt.setText(String.valueOf(st.ringTimeoutSec));
         container.addView(rt);
         container.addView(msg);
 
         new AlertDialog.Builder(this)
-                .setTitle("Edit step")
+                .setTitle(R.string.shortcut_step_edit_title)
                 .setView(container)
-                .setPositiveButton("Save", (d, w) -> {
-                    String t = typeSpin.getSelectedItem().toString();
+                .setPositiveButton(R.string.action_save, (d, w) -> {
                     String newType;
-                    if (t.equals("Message")) {
-                        newType = com.parallax.selfcalling.util.ShortcutStep.TYPE_MESSAGE;
-                    } else if (t.equals("Outgoing")) {
-                        newType = com.parallax.selfcalling.util.ShortcutStep.TYPE_OUTGOING;
-                    } else {
-                        newType = com.parallax.selfcalling.util.ShortcutStep.TYPE_CALL;
+                    switch (typeSpin.getSelectedItemPosition()) {
+                        case 1:
+                            newType = com.parallax.selfcalling.util.ShortcutStep.TYPE_MESSAGE;
+                            break;
+                        case 2:
+                            newType = com.parallax.selfcalling.util.ShortcutStep.TYPE_OUTGOING;
+                            break;
+                        default:
+                            newType = com.parallax.selfcalling.util.ShortcutStep.TYPE_CALL;
+                            break;
                     }
                     int dVal = 0;
                     int rVal = st.ringTimeoutSec;

@@ -11,7 +11,7 @@
         android:layout_height="?android:attr/actionBarSize"
         android:background="@color/primary"
         android:elevation="4dp"
-        android:title="Backup &amp; Restore" />
+        android:title="@string/backup_restore_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -34,14 +34,16 @@
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Backup &amp; Restore" />
+                android:id="@+id/backup_restore_title_label"
+                android:text="@string/backup_restore_title" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:gravity="center"
-                android:text="Export your presets and shortcut sets to a file, or import from one."
+                android:id="@+id/backup_intro_text"
+                android:text="@string/backup_intro"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -56,7 +58,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Export"
+                    android:id="@+id/backup_section_export_text"
+                    android:text="@string/backup_section_export"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -66,7 +69,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="12dp"
-                    android:text="Saves all presets and shortcut sets to a .json file in your Downloads folder."
+                    android:id="@+id/backup_export_desc_text"
+                    android:text="@string/backup_export_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -74,7 +78,7 @@
                     android:id="@+id/btnExport"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Export to file" />
+                    android:text="@string/backup_export_button" />
             </LinearLayout>
 
             <LinearLayout
@@ -89,7 +93,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Import"
+                    android:id="@+id/backup_section_import_text"
+                    android:text="@string/backup_section_import"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -99,7 +104,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="12dp"
-                    android:text="Replace current presets and shortcut sets with data from a backup file."
+                    android:id="@+id/backup_import_desc_text"
+                    android:text="@string/backup_import_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -107,7 +113,7 @@
                     android:id="@+id/btnImport"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Import from file" />
+                    android:text="@string/backup_import_button" />
             </LinearLayout>
 
         </LinearLayout>

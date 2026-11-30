@@ -14,6 +14,8 @@ import com.parallax.selfcalling.databinding.ActivityVoiceBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
 import com.parallax.selfcalling.util.Prefs;
 import com.parallax.selfcalling.util.Preset;
+import com.parallax.selfcalling.util.RadioStation;
+import com.parallax.selfcalling.util.RadioStore;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -51,10 +53,16 @@ public class VoiceActivity extends Activity {
         b.voiceGroup.setOnCheckedChangeListener((g, id) -> {
             String target = id == R.id.radioMic ? Preset.VOICE_MIC
                     : id == R.id.radioFile ? Preset.VOICE_FILE
+                    : id == R.id.radioRadio ? Preset.VOICE_RADIO
                     : Preset.VOICE_NONE;
             if (target.equals(preset.voice)) return;
             if (Preset.VOICE_FILE.equals(target) && !hasFile()) {
                 Toast.makeText(this, R.string.voice_need_file, Toast.LENGTH_SHORT).show();
+                sync();
+                return;
+            }
+            if (Preset.VOICE_RADIO.equals(target) && !hasStationSongs()) {
+                Toast.makeText(this, R.string.radio_need_songs, Toast.LENGTH_SHORT).show();
                 sync();
                 return;
             }
@@ -84,12 +92,26 @@ public class VoiceActivity extends Activity {
 
         b.btnClearAudio.setOnClickListener(v -> {
             save(Preset.VOICE_FILE, new java.util.ArrayList<>(), preset.video);
-            Toast.makeText(this, "Audio cleared", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.voice_audio_cleared, Toast.LENGTH_SHORT).show();
         });
+
+        b.btnChooseStation.setOnClickListener(v ->
+                startActivity(new Intent(this, RadioActivity.class)));
     }
 
     private boolean hasFile() {
         return !preset.chainedFiles().isEmpty();
+    }
+
+    /** Radio needs at least one playable song in the tuned FM company. */
+    private boolean hasStationSongs() {
+        RadioStation s = RadioStore.INSTANCE.activeStation(this);
+        if (s == null) return false;
+        for (com.parallax.selfcalling.util.RadioTrack t : s.getSongs()) {
+            String p = t.getPath();
+            if (p != null && new File(p).canRead()) return true;
+        }
+        return false;
     }
 
     private void sync() {
@@ -98,6 +120,8 @@ public class VoiceActivity extends Activity {
         preset = all.get(index);
         if (Preset.VOICE_FILE.equals(preset.voice)) {
             b.radioFile.setChecked(true);
+        } else if (Preset.VOICE_RADIO.equals(preset.voice)) {
+            b.radioRadio.setChecked(true);
         } else if (Preset.VOICE_NONE.equals(preset.voice)) {
             b.radioNone.setChecked(true);
         } else {
@@ -109,8 +133,13 @@ public class VoiceActivity extends Activity {
         } else if (cf.size() == 1) {
             b.fileLabel.setText(new File(cf.get(0)).getName());
         } else {
-            b.fileLabel.setText(cf.size() + " files chained");
+            b.fileLabel.setText(getResources().getQuantityString(
+                    R.plurals.voice_files_chained, cf.size(), cf.size()));
         }
+        RadioStation tuned = RadioStore.INSTANCE.activeStation(this);
+        b.radioStationLabel.setText(tuned == null
+                ? getString(R.string.radio_no_station)
+                : getString(R.string.radio_tuned_to, tuned.getName()));
         b.chkVideo.setChecked(preset.video);
     }
 

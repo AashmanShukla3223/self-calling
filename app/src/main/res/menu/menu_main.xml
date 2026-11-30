@@ -11,8 +11,13 @@
         android:showAsAction="always"
         android:title="@string/title_log" />
     <item
-        android:id="@+id/action_shortcuts"
+        android:id="@+id/menu_shortcuts_title"
         android:icon="@drawable/ic_add"
         android:showAsAction="always"
-        android:title="Shortcuts" />
+        android:title="@string/menu_shortcuts" />
+    <item
+        android:id="@+id/action_radio"
+        android:icon="@drawable/ic_radio"
+        android:showAsAction="always"
+        android:title="@string/radio_title" />
 </menu>

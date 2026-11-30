@@ -653,7 +653,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="SMS AUTO-REPLY" />
+                android:id="@+id/settings_section_sms_label"
+                android:text="@string/settings_section_sms" />
 
             <TextView
                 android:id="@+id/smsAutoreplyStatus"
@@ -672,7 +673,7 @@
                 android:paddingEnd="20dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:text="Configure auto-reply"
+                android:text="@string/settings_configure_autoreply"
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
@@ -686,7 +687,7 @@
                 android:paddingEnd="20dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:text="View SMS log"
+                android:text="@string/settings_view_sms_log"
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
@@ -695,7 +696,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="DATA &amp; PERMISSIONS" />
+                android:id="@+id/settings_section_data_label"
+                android:text="@string/settings_section_data" />
 
             <Button
                 android:id="@+id/btnBackupRestore"
@@ -707,7 +709,7 @@
                 android:paddingEnd="20dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:text="Backup &amp; Restore"
+                android:text="@string/settings_backup_restore"
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
@@ -721,7 +723,7 @@
                 android:paddingEnd="20dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:text="Permission center"
+                android:text="@string/settings_permission_center"
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 

@@ -11,7 +11,7 @@
         android:layout_height="?android:attr/actionBarSize"
         android:background="@color/primary"
         android:elevation="4dp"
-        android:title="Shortcut set" />
+        android:title="@string/shortcut_editor_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -29,7 +29,8 @@
             style="@style/SectionLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SET NAME" />
+            android:id="@+id/shortcut_editor_section_name_label"
+            android:text="@string/shortcut_editor_section_name" />
 
         <EditText
             android:id="@+id/edtName"
@@ -43,7 +44,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="STEPS (tap a preset below to add)" />
+            android:id="@+id/shortcut_editor_section_steps_label"
+            android:text="@string/shortcut_editor_section_steps" />
 
         <LinearLayout
             android:id="@+id/stepsContainer"
@@ -56,7 +58,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="ADD PRESET" />
+            android:id="@+id/shortcut_editor_section_add_label"
+            android:text="@string/shortcut_editor_section_add" />
 
         <ListView
             android:id="@+id/presetList"
@@ -73,7 +76,7 @@
             android:paddingEnd="16dp"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
-            android:text="Add multiple presets"
+            android:text="@string/shortcut_editor_add_multiple"
             android:textColor="@color/accent"
             android:textSize="14sp" />
 
@@ -88,21 +91,21 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Save" />
+                android:text="@string/action_save" />
 
             <Button
                 android:id="@+id/btnRun"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Run" />
+                android:text="@string/action_run" />
 
             <Button
                 android:id="@+id/btnPin"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Pin" />
+                android:text="@string/action_pin" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

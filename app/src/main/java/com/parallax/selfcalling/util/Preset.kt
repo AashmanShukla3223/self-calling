@@ -68,5 +68,6 @@ class Preset @JvmOverloads constructor(
         const val VOICE_NONE = "none"
         const val VOICE_MIC = "mic"
         const val VOICE_FILE = "file"
+        const val VOICE_RADIO = "radio"
     }
 }

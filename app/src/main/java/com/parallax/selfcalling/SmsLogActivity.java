@@ -57,7 +57,8 @@ public class SmsLogActivity extends Activity {
         } else {
             ((BaseAdapter) b.list.getAdapter()).notifyDataSetChanged();
         }
-        b.txtCount.setText(items.size() + " messages");
+        b.txtCount.setText(getResources().getQuantityString(
+                R.plurals.sms_messages_count, items.size(), items.size()));
         b.empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         b.list.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
     }
@@ -81,7 +82,9 @@ public class SmsLogActivity extends Activity {
             }
 
             SmsEntry e = items.get(position);
-            String dirLabel = "in".equals(e.direction) ? "RECEIVED" : "SENT";
+            String dirLabel = "in".equals(e.direction)
+                    ? getString(R.string.sms_received_label)
+                    : getString(R.string.sms_sent_label);
             h.txt1.setText(dirLabel + "  •  " + e.number);
             h.txt2.setText(e.message + "  ·  " + df.format(new Date(e.timestamp))
                     + "  ·  " + e.status);

@@ -93,14 +93,15 @@ class ShortcutWidgetProvider : AppWidgetProvider() {
             val set = ShortcutSets.get(context, setId)
             if (set != null) {
                 views.setTextViewText(R.id.widgetTitle, set.name)
-                views.setTextViewText(R.id.widgetSub, "${set.steps.size} steps · tap to run")
+                views.setTextViewText(R.id.widgetSub, context.resources.getQuantityString(
+                    R.plurals.widget_steps_tap, set.steps.size, set.steps.size))
             } else {
-                views.setTextViewText(R.id.widgetTitle, "Shortcut set")
-                views.setTextViewText(R.id.widgetSub, "Not configured")
+                views.setTextViewText(R.id.widgetTitle, context.getString(R.string.widget_set_title))
+                views.setTextViewText(R.id.widgetSub, context.getString(R.string.widget_not_configured))
             }
         } else {
-            views.setTextViewText(R.id.widgetTitle, "Shortcut set")
-            views.setTextViewText(R.id.widgetSub, "Tap to configure")
+            views.setTextViewText(R.id.widgetTitle, context.getString(R.string.widget_set_title))
+            views.setTextViewText(R.id.widgetSub, context.getString(R.string.widget_tap_to_configure))
         }
 
         // Tap to run / configure

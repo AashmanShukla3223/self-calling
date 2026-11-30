@@ -59,6 +59,18 @@
             android:parentActivityName=".PresetsActivity" />
 
         <activity
+            android:name=".RadioActivity"
+            android:label="@string/radio_title"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".RadioStationActivity"
+            android:label="@string/radio_edit_station"
+            android:exported="false"
+            android:parentActivityName=".RadioActivity" />
+
+        <activity
             android:name=".RecordActivity"
             android:label="@string/title_record"
             android:exported="false"
@@ -72,13 +84,13 @@
 
         <activity
             android:name=".ShortcutSetsActivity"
-            android:label="Shortcut sets"
+            android:label="@string/shortcuts_title"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
         <activity
             android:name=".ShortcutEditorActivity"
-            android:label="Shortcut set"
+            android:label="@string/shortcut_editor_title"
             android:exported="false"
             android:parentActivityName=".ShortcutSetsActivity" />
 
@@ -102,13 +114,13 @@
 
         <activity
             android:name=".BackupRestoreActivity"
-            android:label="Backup &amp; Restore"
+            android:label="@string/backup_restore_title"
             android:exported="false"
             android:parentActivityName=".SettingsActivity" />
 
         <activity
             android:name=".PermissionCenterActivity"
-            android:label="Permissions"
+            android:label="@string/perms_title"
             android:exported="false"
             android:parentActivityName=".SettingsActivity" />
 
@@ -133,6 +145,10 @@
             android:name=".telecom.FgsIncomingService"
             android:exported="false"
             android:foregroundServiceType="phoneCall|shortService" />
+
+        <receiver
+            android:name=".receiver.RadioControlReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".telecom.CallAlarmReceiver"

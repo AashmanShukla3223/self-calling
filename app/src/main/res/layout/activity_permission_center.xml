@@ -11,7 +11,7 @@
         android:layout_height="?android:attr/actionBarSize"
         android:background="@color/primary"
         android:elevation="4dp"
-        android:title="Permissions" />
+        android:title="@string/perms_title" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,13 +23,15 @@
             style="@style/SectionLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="App Permissions" />
+            android:id="@+id/perms_section_title_label"
+            android:text="@string/perms_section_title" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:text="Grant or revoke permissions the app needs. Some require opening system Settings."
+            android:id="@+id/perms_intro_text"
+            android:text="@string/perms_intro"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
@@ -55,5 +57,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="12dp"
-        android:text="Open App Settings" />
+        android:text="@string/perms_open_settings" />
 </LinearLayout>

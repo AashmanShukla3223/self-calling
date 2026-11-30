@@ -80,7 +80,7 @@ public class WidgetConfigureActivity extends Activity {
         } else {
             ((BaseAdapter) b.list.getAdapter()).notifyDataSetChanged();
         }
-        b.empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        b.widgetConfigureEmptyText.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         b.list.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
@@ -97,14 +97,15 @@ public class WidgetConfigureActivity extends Activity {
             ShortcutSet set = ShortcutSets.get(this, setId);
             if (set != null) {
                 views.setTextViewText(R.id.widgetTitle, set.name);
-                views.setTextViewText(R.id.widgetSub, set.steps.size() + " steps · tap to run");
+                views.setTextViewText(R.id.widgetSub, getResources().getQuantityString(
+                        R.plurals.widget_steps_tap, set.steps.size(), set.steps.size()));
             } else {
-                views.setTextViewText(R.id.widgetTitle, "Shortcut set");
-                views.setTextViewText(R.id.widgetSub, "Not configured");
+                views.setTextViewText(R.id.widgetTitle, getString(R.string.widget_set_title));
+                views.setTextViewText(R.id.widgetSub, getString(R.string.widget_not_configured));
             }
         } else {
-            views.setTextViewText(R.id.widgetTitle, "Shortcut set");
-            views.setTextViewText(R.id.widgetSub, "Tap to configure");
+            views.setTextViewText(R.id.widgetTitle, getString(R.string.widget_set_title));
+            views.setTextViewText(R.id.widgetSub, getString(R.string.widget_tap_to_configure));
         }
         return views;
     }
@@ -129,7 +130,8 @@ public class WidgetConfigureActivity extends Activity {
 
             ShortcutSet set = items.get(position);
             h.txt1.setText(set.name);
-            h.txt2.setText(set.steps.size() + " steps");
+            h.txt2.setText(getResources().getQuantityString(
+                    R.plurals.shortcut_steps_count, set.steps.size(), set.steps.size()));
             return convertView;
         }
 

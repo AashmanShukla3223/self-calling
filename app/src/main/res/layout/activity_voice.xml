@@ -69,7 +69,36 @@
                     android:text="@string/voice_file"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp" />
+
+                <RadioButton
+                    android:id="@+id/radioRadio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:text="@string/voice_radio"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp" />
             </RadioGroup>
+
+            <TextView
+                android:id="@+id/radioStationLabel"
+                style="@style/RowSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <Button
+                android:id="@+id/btnChooseStation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/btn_outline"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/radio_choose_station"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
 
             <TextView
                 style="@style/SectionLabel"
@@ -123,7 +152,7 @@
                 android:paddingEnd="20dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:text="Clear audio"
+                android:text="@string/voice_clear_audio"
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 

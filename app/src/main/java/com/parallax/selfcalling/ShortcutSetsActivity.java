@@ -41,7 +41,7 @@ public class ShortcutSetsActivity extends Activity {
             int sid = items.get(position).id;
             if (com.parallax.selfcalling.util.ShortcutRunner.run(this, sid)
                     == com.parallax.selfcalling.util.ShortcutRunner.RunResult.OK) {
-                Toast.makeText(this, "Scheduled", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.action_scheduled, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -59,7 +59,7 @@ public class ShortcutSetsActivity extends Activity {
         } else {
             ((BaseAdapter) b.list.getAdapter()).notifyDataSetChanged();
         }
-        b.empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        b.shortcutsEmptyText.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private class Adapter extends BaseAdapter {
@@ -77,11 +77,12 @@ public class ShortcutSetsActivity extends Activity {
             }
             ShortcutSet s = items.get(position);
             row.rowTitle.setText(s.name);
-            row.rowSub.setText(s.steps.size() + " steps");
+            row.rowSub.setText(getResources().getQuantityString(
+                    R.plurals.shortcut_steps_count, s.steps.size(), s.steps.size()));
             row.btnRun.setOnClickListener(v -> {
                 if (com.parallax.selfcalling.util.ShortcutRunner.run(ShortcutSetsActivity.this, s.id)
                         == com.parallax.selfcalling.util.ShortcutRunner.RunResult.OK) {
-                    Toast.makeText(ShortcutSetsActivity.this, "Scheduled", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(ShortcutSetsActivity.this, R.string.action_scheduled, Toast.LENGTH_SHORT).show();
                 }
             });
             row.btnEdit.setOnClickListener(v -> {

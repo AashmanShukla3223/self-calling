@@ -220,8 +220,9 @@ public class SettingsActivity extends Activity {
         boolean smsEnabled = Prefs.smsAutoReplyEnabled(this);
         String smsMsg = Prefs.smsAutoReplyMessage(this);
         String status = smsEnabled
-                ? "Auto-reply ON: \"" + (smsMsg.isEmpty() ? "(no message set)" : smsMsg) + "\""
-                : "Auto-reply OFF";
+                ? getString(R.string.settings_sms_status_on,
+                        smsMsg.isEmpty() ? getString(R.string.settings_sms_no_message) : smsMsg)
+                : getString(R.string.settings_sms_status_off);
         b.smsAutoreplyStatus.setText(status);
     }
 

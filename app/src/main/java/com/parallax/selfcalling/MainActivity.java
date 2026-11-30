@@ -220,8 +220,12 @@ public class MainActivity extends Activity {
             startActivity(new Intent(this, LogActivity.class));
             return true;
         }
-        if (id == R.id.action_shortcuts) {
+        if (id == R.id.menu_shortcuts_title) {
             startActivity(new Intent(this, ShortcutSetsActivity.class));
+            return true;
+        }
+        if (id == R.id.action_radio) {
+            startActivity(new Intent(this, RadioActivity.class));
             return true;
         }
         return super.onOptionsItemSelected(item);

@@ -11,7 +11,7 @@
         android:id="@+id/widgetIcon"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:contentDescription="Shortcut set"
+        android:contentDescription="@string/widget_set_title"
         android:src="@mipmap/ic_launcher" />
 
     <TextView
@@ -21,7 +21,7 @@
         android:layout_marginTop="4dp"
         android:gravity="center"
         android:maxLines="2"
-        android:text="Shortcut set"
+        android:text="@string/widget_set_title"
         android:textColor="@color/text_primary"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -33,7 +33,7 @@
         android:layout_marginTop="2dp"
         android:gravity="center"
         android:maxLines="2"
-        android:text="Tap to run"
+        android:text="@string/widget_tap_to_run"
         android:textColor="@color/text_secondary"
         android:textSize="10sp" />
 </LinearLayout>

@@ -5,6 +5,7 @@ import android.telecom.Connection;
 
 import com.parallax.selfcalling.audio.CallFilePlayer;
 import com.parallax.selfcalling.audio.LoopbackEngine;
+import com.parallax.selfcalling.audio.RadioShowPlayer;
 import com.parallax.selfcalling.util.Preset;
 
 import java.util.ArrayList;
@@ -173,6 +174,10 @@ public final class SelfCallRegistry {
         if (Preset.VOICE_FILE.equals(p.voice)) {
             LoopbackEngine.stop();
             CallFilePlayer.startFiles(c.getContext(), p.chainedFiles());
+        } else if (Preset.VOICE_RADIO.equals(p.voice)) {
+            CallFilePlayer.stop();
+            LoopbackEngine.stop();
+            RadioShowPlayer.INSTANCE.start(c.getContext());
         } else if (Preset.VOICE_MIC.equals(p.voice)) {
             CallFilePlayer.stop();
             LoopbackEngine.start(c.getContext());
@@ -189,6 +194,11 @@ public final class SelfCallRegistry {
         } else {
             CallFilePlayer.stop();
         }
+        if (sAudioOwner != null && Preset.VOICE_RADIO.equals(sAudioOwner.getPreset().voice)) {
+            RadioShowPlayer.INSTANCE.pause();
+        } else {
+            RadioShowPlayer.INSTANCE.stop();
+        }
         LoopbackEngine.stop();
         sAudioStarted = false;
     }
@@ -196,6 +206,7 @@ public final class SelfCallRegistry {
     private static void stopAudio() {
         CallFilePlayer.stop();
         LoopbackEngine.stop();
+        RadioShowPlayer.INSTANCE.stop();
         sAudioStarted = false;
     }
 

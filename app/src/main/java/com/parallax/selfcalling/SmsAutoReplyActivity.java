@@ -48,7 +48,7 @@ public class SmsAutoReplyActivity extends Activity {
 
         b.btnSave.setOnClickListener(v -> {
             if (!smsGranted) {
-                Toast.makeText(this, "SMS permission not granted", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.sms_perm_not_granted, Toast.LENGTH_SHORT).show();
                 return;
             }
             Prefs.setSmsAutoReplyMessage(this, b.edtReply.getText().toString());
@@ -79,9 +79,9 @@ public class SmsAutoReplyActivity extends Activity {
             b.edtReply.setEnabled(granted);
             if (granted) {
                 b.chkEnable.setChecked(Prefs.smsAutoReplyEnabled(this));
-                Toast.makeText(this, "SMS permission granted", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.sms_perm_granted, Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "SMS permission denied — auto-reply disabled", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.sms_perm_denied, Toast.LENGTH_SHORT).show();
             }
         }
     }
