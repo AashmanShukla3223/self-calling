@@ -35,6 +35,9 @@ public final class SelfCallRegistry {
     private static SelfCallConnection sAudioOwner;
     private static boolean sAudioStarted;
     private static boolean sMuted;
+    /** The call whose voice engine was paused by Hold, so Unhold resumes instead of restarting. */
+    private static SelfCallConnection sPausedConnection;
+    private static boolean sAudioPaused;
 
     private SelfCallRegistry() {
     }
@@ -65,6 +68,15 @@ public final class SelfCallRegistry {
     static synchronized void onCallEnded(SelfCallConnection c) {
         sCalls.remove(c);
 
+        // A held call can end while another call owns the audio path. Drop its paused
+        // state and hand the path back to the remaining call.
+        if (sPausedConnection == c) {
+            clearPaused();
+            if (sAudioOwner != null) {
+                startAudio(sAudioOwner);
+            }
+        }
+
         SelfCallConference conf = c.getSelfCallConference();
         if (conf != null) {
             conf.onChildEnded(c);
@@ -77,7 +89,7 @@ public final class SelfCallRegistry {
             } else if (!sMuted) {
                 startAudio(sAudioOwner);
             } else {
-                pauseAudio();
+                pauseAudio(sAudioOwner.getPreset().voice, sAudioOwner);
             }
         }
 
@@ -100,15 +112,25 @@ public final class SelfCallRegistry {
                 sAudioOwner = c;
                 changed = true;
             }
-            if (!sMuted && (changed || !sAudioStarted)) {
-                startAudio(sAudioOwner);
+            if (sAudioPaused && sPausedConnection == c) {
+                // Un-hold of the voice we paused: keep the current track/position.
+                if (!sMuted) resumeAudio();
+            } else {
+                if (sAudioPaused) clearPaused();
+                if (!sMuted && (changed || !sAudioStarted)) {
+                    startAudio(sAudioOwner);
+                }
             }
         } else if (sAudioOwner == c) {
+            // Capture the voice mode before sAudioOwner is reassigned — otherwise a
+            // single held call looks like "no owner" and the player gets stopped.
+            String voice = c.getPreset().voice;
             sAudioOwner = firstActive(c);
-            if (sAudioOwner != null && !sMuted) {
-                startAudio(sAudioOwner);
-            } else if (sAudioOwner == null) {
-                pauseAudio();
+            if (sAudioOwner != null) {
+                clearPaused();
+                if (!sMuted) startAudio(sAudioOwner);
+            } else {
+                pauseAudio(voice, c);
             }
         }
 
@@ -165,7 +187,13 @@ public final class SelfCallRegistry {
         return null;
     }
 
+    private static void clearPaused() {
+        sPausedConnection = null;
+        sAudioPaused = false;
+    }
+
     private static void startAudio(SelfCallConnection c) {
+        clearPaused();
         if (c == null || c.isEnded()) {
             stopAudio();
             return;
@@ -188,22 +216,44 @@ public final class SelfCallRegistry {
         sAudioStarted = true;
     }
 
-    private static void pauseAudio() {
-        if (sAudioOwner != null && Preset.VOICE_FILE.equals(sAudioOwner.getPreset().voice)) {
+    /** Pauses in place so Unhold continues the same track. Live mic has no persisted
+     *  position, so it is stopped and restarted like before. */
+    private static void pauseAudio(String voice, SelfCallConnection held) {
+        if (Preset.VOICE_FILE.equals(voice)) {
             CallFilePlayer.pause();
+            sPausedConnection = held;
+            sAudioPaused = true;
+        } else if (Preset.VOICE_RADIO.equals(voice)) {
+            RadioShowPlayer.INSTANCE.pause();
+            sPausedConnection = held;
+            sAudioPaused = true;
         } else {
             CallFilePlayer.stop();
-        }
-        if (sAudioOwner != null && Preset.VOICE_RADIO.equals(sAudioOwner.getPreset().voice)) {
-            RadioShowPlayer.INSTANCE.pause();
-        } else {
             RadioShowPlayer.INSTANCE.stop();
+            LoopbackEngine.stop();
         }
-        LoopbackEngine.stop();
         sAudioStarted = false;
     }
 
+    /** Resumes the exact player that was paused by Hold. */
+    private static void resumeAudio() {
+        SelfCallConnection held = sPausedConnection;
+        clearPaused();
+        if (held == null || held.isEnded()) return;
+        String voice = held.getPreset().voice;
+        if (Preset.VOICE_FILE.equals(voice)) {
+            CallFilePlayer.resume();
+        } else if (Preset.VOICE_RADIO.equals(voice)) {
+            RadioShowPlayer.INSTANCE.resume();
+        } else {
+            startAudio(held);
+            return;
+        }
+        sAudioStarted = true;
+    }
+
     private static void stopAudio() {
+        clearPaused();
         CallFilePlayer.stop();
         LoopbackEngine.stop();
         RadioShowPlayer.INSTANCE.stop();
