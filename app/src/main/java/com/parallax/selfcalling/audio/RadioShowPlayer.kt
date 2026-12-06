@@ -304,22 +304,22 @@ object RadioShowPlayer {
         }
         builder.setContentTitle(station?.name ?: context.getString(R.string.radio_title))
             .setContentText(queue.getOrNull(index)?.label ?: "")
-            .setSmallIcon(R.drawable.ic_mic)
+            .setSmallIcon(R.drawable.ic_radio)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .addAction(
-                R.drawable.ic_mic,
+                if (paused) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause,
                 context.getString(if (paused) R.string.radio_play else R.string.radio_pause),
                 actionPending(context, RadioControlReceiver.ACTION_TOGGLE, 1)
             )
             .addAction(
-                R.drawable.ic_mic,
+                android.R.drawable.ic_media_next,
                 context.getString(R.string.radio_next),
                 actionPending(context, RadioControlReceiver.ACTION_NEXT, 2)
             )
             .addAction(
-                R.drawable.ic_mic,
+                R.drawable.ic_radio,
                 context.getString(R.string.radio_next_station),
                 actionPending(context, RadioControlReceiver.ACTION_NEXT_STATION, 3)
             )

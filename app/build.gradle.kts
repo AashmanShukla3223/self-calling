@@ -18,8 +18,8 @@ android {
         applicationId = "com.parallax.selfcalling"
         minSdk = 23
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.5.1"
+        versionCode = 8
+        versionName = "1.6.0"
     }
 
     signingConfigs {

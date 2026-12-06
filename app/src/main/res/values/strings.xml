@@ -356,6 +356,19 @@
     <string name="radio_remove">Remove</string>
     <string name="radio_preparing">Preparing speech…</string>
 
+    <string name="radio_w_custom">Custom seconds…</string>
+    <string name="incoming_custom_seconds_hint">Seconds (for example 45)</string>
+    <string name="incoming_custom_apply">Apply seconds</string>
+    <string name="incoming_custom_invalid">Enter a whole number of seconds greater than 0</string>
+    <string name="incoming_custom_applied">Will ring after %1$d seconds</string>
+    <string name="incoming_ring_at_title">RING AT A DATE &amp; TIME</string>
+    <string name="incoming_pick_datetime">Pick date &amp; time</string>
+    <string name="incoming_schedule">Schedule</string>
+    <string name="incoming_seconds_hint">Seconds (0–59)</string>
+    <string name="incoming_past_time">That time has already passed</string>
+    <string name="incoming_scheduled_at">Scheduled to ring at %1$s</string>
+    <string name="incoming_no_schedule">No ring scheduled</string>
+
     <plurals name="radio_songs_count">
         <item quantity="one">%d song</item>
         <item quantity="other">%d songs</item>

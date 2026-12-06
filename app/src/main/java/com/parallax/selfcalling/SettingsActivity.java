@@ -3,17 +3,28 @@ package com.parallax.selfcalling;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.DatePicker;
+import android.widget.EditText;
+import android.widget.TimePicker;
 import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivitySettingsBinding;
 import com.parallax.selfcalling.databinding.DialogBrandingBinding;
+import com.parallax.selfcalling.databinding.DialogRingAtBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
 import com.parallax.selfcalling.util.CallScheduler;
 import com.parallax.selfcalling.telecom.TelecomHelper;
 import com.parallax.selfcalling.util.Prefs;
 import com.parallax.selfcalling.util.Preset;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 public class SettingsActivity extends Activity {
 
@@ -82,8 +93,17 @@ public class SettingsActivity extends Activity {
         else if (wd == 3600) b.radioW3600.setChecked(true);
         else if (wd == 7200) b.radioW7200.setChecked(true);
         else if (wd == 10800) b.radioW10800.setChecked(true);
-        else b.radioWNow.setChecked(true);
+        else if (wd > 0) {
+            // A custom number of seconds saved earlier.
+            b.radioWCustom.setChecked(true);
+            b.editCustomSeconds.setText(String.valueOf(wd));
+        } else b.radioWNow.setChecked(true);
         b.waitGroup.setOnCheckedChangeListener((g, id) -> {
+            if (id == R.id.radioWCustom) {
+                // Applied only when the user enters a value and taps Apply.
+                b.editCustomSeconds.requestFocus();
+                return;
+            }
             int s = 0;
             if (id == R.id.radioW1) s = 1;
             else if (id == R.id.radioW2) s = 2;
@@ -102,6 +122,27 @@ public class SettingsActivity extends Activity {
             CallScheduler.cancel(SettingsActivity.this);
             if (s > 180) CallScheduler.ensureExactAlarms(SettingsActivity.this);
         });
+
+        b.btnApplyCustomSeconds.setOnClickListener(v -> {
+            int seconds;
+            try {
+                seconds = Integer.parseInt(b.editCustomSeconds.getText().toString().trim());
+            } catch (NumberFormatException e) {
+                seconds = 0;
+            }
+            if (seconds <= 0) {
+                Toast.makeText(this, R.string.incoming_custom_invalid, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Prefs.setIncomingDelaySec(this, seconds);
+            CallScheduler.cancel(this);
+            if (seconds > 180) CallScheduler.ensureExactAlarms(this);
+            b.radioWCustom.setChecked(true);
+            Toast.makeText(this, getString(R.string.incoming_custom_applied, seconds),
+                    Toast.LENGTH_SHORT).show();
+        });
+
+        b.btnPickRingAt.setOnClickListener(v -> showRingAtDialog());
 
         // ---- incoming call: ring timeout (never … 1 minute) ----
         int rt = Prefs.ringTimeoutSec(this);
@@ -151,6 +192,77 @@ public class SettingsActivity extends Activity {
                 startActivity(new Intent(this, PermissionCenterActivity.class)));
     }
 
+    /** Picks an absolute date, time (24-hour) and seconds for the next ring. */
+    private void showRingAtDialog() {
+        DialogRingAtBinding dlg = DialogRingAtBinding.inflate(getLayoutInflater());
+        Calendar initial = Calendar.getInstance();
+        initial.add(Calendar.MINUTE, 1);
+        dlg.datePicker.init(initial.get(Calendar.YEAR), initial.get(Calendar.MONTH),
+                initial.get(Calendar.DAY_OF_MONTH), null);
+        int hour = initial.get(Calendar.HOUR_OF_DAY);
+        int minute = initial.get(Calendar.MINUTE);
+        if (Build.VERSION.SDK_INT >= 23) {
+            dlg.timePicker.setHour(hour);
+            dlg.timePicker.setMinute(minute);
+        } else {
+            dlg.timePicker.setCurrentHour(hour);
+            dlg.timePicker.setCurrentMinute(minute);
+        }
+        dlg.editSeconds.setText(String.format(Locale.getDefault(), "%02d",
+                initial.get(Calendar.SECOND)));
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.incoming_pick_datetime)
+                .setView(dlg.getRoot())
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.incoming_schedule, (d, which) -> {
+                    int second;
+                    try {
+                        second = Integer.parseInt(dlg.editSeconds.getText().toString().trim());
+                    } catch (NumberFormatException e) {
+                        second = 0;
+                    }
+                    if (second < 0 || second > 59) second = 0;
+                    int h, m;
+                    if (Build.VERSION.SDK_INT >= 23) {
+                        h = dlg.timePicker.getHour();
+                        m = dlg.timePicker.getMinute();
+                    } else {
+                        h = dlg.timePicker.getCurrentHour();
+                        m = dlg.timePicker.getCurrentMinute();
+                    }
+                    Calendar at = Calendar.getInstance();
+                    at.set(dlg.datePicker.getYear(), dlg.datePicker.getMonth(),
+                            dlg.datePicker.getDayOfMonth(), h, m, second);
+                    at.set(Calendar.MILLISECOND, 0);
+                    long when = at.getTimeInMillis();
+                    if (when <= System.currentTimeMillis()) {
+                        Toast.makeText(this, R.string.incoming_past_time, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    CallScheduler.fireIncomingAt(this, when);
+                    if (when - System.currentTimeMillis() > 180_000) {
+                        CallScheduler.ensureExactAlarms(this);
+                    }
+                    updateRingAt();
+                    Toast.makeText(this, getString(R.string.incoming_scheduled_at,
+                            formatWhen(when)), Toast.LENGTH_LONG).show();
+                })
+                .show();
+    }
+
+    private String formatWhen(long when) {
+        return new SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault())
+                .format(new Date(when));
+    }
+
+    private void updateRingAt() {
+        long at = CallScheduler.pendingAt(this);
+        b.txtRingAt.setText(at > System.currentTimeMillis()
+                ? formatWhen(at)
+                : getString(R.string.incoming_no_schedule));
+    }
+
     /** Edits the PhoneAccount label used by the dialer as "Calls via ...". */
     private void showBrandingDialog() {
         DialogBrandingBinding dlg = DialogBrandingBinding.inflate(getLayoutInflater());
@@ -192,6 +304,7 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateBrandingRow();
+        updateRingAt();
         b.identityActive.setText(Prefs.activePreset(this).name);
         b.identityNumber.setText(Prefs.activePreset(this).number);
 

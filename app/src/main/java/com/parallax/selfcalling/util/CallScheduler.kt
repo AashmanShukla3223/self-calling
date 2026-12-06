@@ -102,22 +102,33 @@ object CallScheduler {
     @JvmStatic
     @JvmOverloads
     fun fireIncoming(c: Context, delaySec: Int, preset: Preset, ringTimeout: Int = -1) {
-        val at = System.currentTimeMillis() + delaySec * 1000L
+        fireIncomingAt(c, System.currentTimeMillis() + delaySec * 1000L, preset, ringTimeout)
+    }
+
+    /** Schedules a ring at an absolute epoch-millisecond time (date + time + seconds). */
+    @JvmStatic
+    fun fireIncomingAt(c: Context, at: Long) {
+        fireIncomingAt(c, at, Prefs.activePreset(c), -1)
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun fireIncomingAt(c: Context, at: Long, preset: Preset, ringTimeout: Int = -1) {
+        val delayMs = at - System.currentTimeMillis()
+        if (delayMs <= 0) {
+            TelecomHelper.simulateIncoming(c, preset, ringTimeout)
+            return
+        }
+        val delaySec = (delayMs + 999) / 1000
         val id = nextId(c)
         val list = load(c)
         list.add(Pending(id, at, preset, ringTimeout))
         save(c, list)
 
-        if (delaySec <= 0) {
-            TelecomHelper.simulateIncoming(c, preset, ringTimeout)
-            save(c, load(c).filter { it.id != id })
-            return
-        }
-
         if (delaySec <= 180) {
             // short wait: use foreground service for on-time ring
             val s = Intent(c, FgsIncomingService::class.java)
-                .putExtra(FgsIncomingService.EXTRA_DELAY_MS, delaySec * 1000L)
+                .putExtra(FgsIncomingService.EXTRA_DELAY_MS, delayMs)
                 .putExtra(FgsIncomingService.EXTRA_PRESET_SNAPSHOT, preset.toJson().toString())
                 .putExtra(FgsIncomingService.EXTRA_RING_TIMEOUT, ringTimeout)
                 .putExtra("id", id)
@@ -188,17 +199,19 @@ object CallScheduler {
         save(c, load(c).filter { it.id != id })
     }
 
-    /** "in 3s" / "in 12min" / "in 2h 05min" — time left until the earliest pending call. */
+    /** "in 3s" / "in 12min 05s" / "in 2h 05min 09s" — time left until the earliest ring. */
     @JvmStatic
     fun fmtLeft(ms: Long): String {
         val s = (ms.coerceAtLeast(0) + 999) / 1000
+        val sec = s % 60
         return when {
             s < 60 -> "in ${s}s"
-            s < 3600 -> "in ${s / 60}min"
+            s < 3600 -> "in ${s / 60}min ${String.format(java.util.Locale.getDefault(), "%02d", sec)}s"
             else -> {
                 val h = s / 3600
                 val m = (s % 3600) / 60
-                if (m == 0L) "in ${h}h" else "in ${h}h ${m}min"
+                "in ${h}h ${String.format(java.util.Locale.getDefault(), "%02d", m)}min " +
+                        String.format(java.util.Locale.getDefault(), "%02d", sec) + "s"
             }
         }
     }
