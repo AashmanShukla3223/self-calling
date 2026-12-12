@@ -16,6 +16,7 @@ import android.telecom.DisconnectCause;
 import android.telecom.TelecomManager;
 import android.telecom.VideoProfile;
 
+import com.parallax.selfcalling.audio.CallRecorder;
 import com.parallax.selfcalling.audio.CallTonePlayer;
 import com.parallax.selfcalling.util.CallEntry;
 import com.parallax.selfcalling.util.CallLogStore;
@@ -371,12 +372,17 @@ public class SelfCallConnection extends Connection {
         TelecomHelper.restoreTelOnly(ctx);
         destroy();
 
+        // Attach the recording this call produced, if the auto-recorder finished one.
+        String recording = answered
+                ? CallRecorder.takeLastCompleted(activeAt > 0 ? activeAt - 5000 : 0)
+                : null;
         CallLogStore.add(ctx, new CallEntry(
                 System.currentTimeMillis(),
                 kind == Kind.OUTGOING ? "out" : "in",
                 answered,
                 dur,
                 answered && kind == Kind.INCOMING && autoAnswer,
-                video));
+                video,
+                recording));
     }
 }

@@ -9,7 +9,8 @@ class CallEntry @JvmOverloads constructor(
     @JvmField val answered: Boolean,
     @JvmField val durationSec: Int,
     @JvmField val autoAnswered: Boolean,
-    @JvmField val video: Boolean = false
+    @JvmField val video: Boolean = false,
+    @JvmField val recording: String? = null
 ) {
 
     fun toJson(): JSONObject = JSONObject()
@@ -19,6 +20,7 @@ class CallEntry @JvmOverloads constructor(
         .put("duration", durationSec)
         .put("auto", autoAnswered)
         .put("video", video)
+        .put("recording", recording ?: "")
 
     companion object {
         @JvmStatic
@@ -28,7 +30,8 @@ class CallEntry @JvmOverloads constructor(
             o.getBoolean("answered"),
             o.getInt("duration"),
             o.getBoolean("auto"),
-            o.optBoolean("video", false)
+            o.optBoolean("video", false),
+            o.optString("recording", "").ifEmpty { null }
         )
 
         @JvmStatic

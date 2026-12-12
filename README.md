@@ -3,6 +3,12 @@
 Simulated incoming calls and outgoing self-calls that go through Android's Telecom
 stack, so they appear in the real dialer — call screen, notifications, and call log.
 Includes SMS auto-reply, chained shortcut sets, and home-screen widgets.
+Optional auto call recording (Settings → Auto-record calls) saves answered
+calls as 48 kHz WAV files in the app — your voice in Live microphone mode, the other
+party's audio in Audio file / Radio modes — playable, shareable, and listed
+under Settings → View call recordings. Android gives a ConnectionService no
+way to enable the dialer's own Record button, so this in-app recorder is the
+one that works on every dialer; it pauses while a call is on hold.
 
 MIT licensed. No ads, no tracking, no third-party libraries. ~840 KB.
 

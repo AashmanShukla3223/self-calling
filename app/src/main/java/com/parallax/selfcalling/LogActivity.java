@@ -2,6 +2,7 @@ package com.parallax.selfcalling;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -52,6 +53,9 @@ public class LogActivity extends Activity {
             if (e.autoAnswered) {
                 sub += " · " + getString(R.string.log_auto);
             }
+            if (e.recording != null) {
+                sub += " · " + getString(R.string.log_recorded);
+            }
             row.rowSub.setText(sub);
             if (e.answered) {
                 row.rowDur.setText(CallEntry.fmtDuration(e.durationSec));
@@ -59,6 +63,28 @@ public class LogActivity extends Activity {
                 row.rowDur.setText(out ? R.string.log_canceled : R.string.log_missed);
             }
             row.getRoot().setTag(row);
+            if (e.recording != null) {
+                java.io.File rec = new java.io.File(
+                        com.parallax.selfcalling.audio.CallRecorder.recordingsDir(LogActivity.this),
+                        e.recording);
+                row.getRoot().setOnClickListener(v -> {
+                    if (!rec.isFile()) return;
+                    try {
+                        android.net.Uri uri = new android.net.Uri.Builder()
+                                .scheme("content")
+                                .authority(getPackageName() + ".recordings")
+                                .appendPath(rec.getName())
+                                .build();
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(uri, "audio/*");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(i);
+                    } catch (Exception ignored) {
+                    }
+                });
+            } else {
+                row.getRoot().setOnClickListener(null);
+            }
             return row.getRoot();
         }
     }

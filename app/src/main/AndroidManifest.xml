@@ -77,6 +77,18 @@
             android:parentActivityName=".VoiceActivity" />
 
         <activity
+            android:name=".CallRecordingsActivity"
+            android:label="@string/title_call_recordings"
+            android:exported="false"
+            android:parentActivityName=".SettingsActivity" />
+
+        <provider
+            android:name=".RecordingsProvider"
+            android:authorities="${applicationId}.recordings"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <activity
             android:name=".LogActivity"
             android:label="@string/title_log"
             android:exported="false"

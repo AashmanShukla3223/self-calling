@@ -174,6 +174,18 @@ public class SettingsActivity extends Activity {
         b.btnConfigureVoice.setOnClickListener(v ->
                 startActivity(new Intent(this, VoiceActivity.class)));
 
+        // ---- call recording (auto-record answered calls) ----
+        b.switchCallRecording.setChecked(Prefs.callRecordingEnabled(this));
+        b.switchCallRecording.setOnCheckedChangeListener((v, on) -> {
+            Prefs.setCallRecordingEnabled(SettingsActivity.this, on);
+            if (on && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 1002);
+            }
+        });
+        b.btnCallRecordings.setOnClickListener(v ->
+                startActivity(new Intent(this, CallRecordingsActivity.class)));
+
         b.btnManageAccounts.setOnClickListener(v -> TelecomHelper.openCallingAccounts(this));
 
         b.btnBranding.setOnClickListener(v -> showBrandingDialog());

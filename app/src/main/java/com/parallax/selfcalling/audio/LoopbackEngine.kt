@@ -30,7 +30,7 @@ object LoopbackEngine {
         if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED) return
 
-        val sr = 16000
+        val sr = PcmDecoder.SAMPLE_RATE
         val buf = maxOf(
             AudioRecord.getMinBufferSize(sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT),
             AudioTrack.getMinBufferSize(sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -79,6 +79,7 @@ object LoopbackEngine {
                 while (running) {
                     val n = r.read(pcm, 0, pcm.size)
                     if (n > 0) {
+                        CallRecorder.onMic(pcm, n)
                         t.write(pcm, 0, n)
                     } else if (n < 0) {
                         break

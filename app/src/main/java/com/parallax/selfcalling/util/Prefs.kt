@@ -157,6 +157,15 @@ object Prefs {
         sp(c).edit().putBoolean("tone_end", enabled).apply()
     }
 
+    /** Auto-record answered self-calls (mic + remote) to a WAV file. Default off. */
+    @JvmStatic
+    fun callRecordingEnabled(c: Context): Boolean = sp(c).getBoolean("call_recording", false)
+
+    @JvmStatic
+    fun setCallRecordingEnabled(c: Context, enabled: Boolean) {
+        sp(c).edit().putBoolean("call_recording", enabled).apply()
+    }
+
     /** Legacy mic-loopback flag; superseded by per-identity voice mode. */
     @JvmStatic
     fun loopback(c: Context): Boolean = sp(c).getBoolean("loopback", false)

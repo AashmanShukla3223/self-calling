@@ -108,6 +108,19 @@
     <string name="tone_connect">Connect tone</string>
     <string name="tone_end">End tone</string>
     <string name="tone_hint">Tones played by the app: ringback while dialing, a beep when the call connects, and a tone when it ends.</string>
+    <string name="settings_recording">CALL RECORDING</string>
+    <string name="switch_call_recording">Auto-record calls</string>
+    <string name="call_recording_hint">Records every answered self-call — your voice in Live microphone mode, and the other party’s audio in Audio file / Radio modes — and saves it in the app. Pauses while a call is on hold. Note: this is this app’s own recorder; the dialer app’s Record button is decided by the dialer and is usually only offered on carrier calls.</string>
+    <string name="btn_call_recordings">View call recordings</string>
+    <string name="title_call_recordings">Call recordings</string>
+    <string name="call_recordings_empty">No call recordings yet.\nTurn on “Auto-record calls” in Settings, then make a call.</string>
+    <string name="rec_play">Play</string>
+    <string name="rec_share">Share</string>
+    <string name="rec_delete">Delete</string>
+    <string name="rec_delete_confirm">Delete this recording?</string>
+    <string name="rec_deleted">Recording deleted</string>
+    <string name="log_recorded">recorded</string>
+
     <string name="switch_loopback">Self-listen loopback</string>
     <string name="loopback_hint">Pipes your microphone into the call so you hear yourself</string>
 

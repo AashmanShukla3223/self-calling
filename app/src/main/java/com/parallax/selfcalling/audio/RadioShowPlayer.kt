@@ -95,6 +95,7 @@ object RadioShowPlayer {
         try {
             player?.pause()
             paused = true
+            CallRecorder.setRemotePaused(true)
             notifyUpdate()
             postNotification()
         } catch (_: Exception) {
@@ -108,6 +109,7 @@ object RadioShowPlayer {
         try {
             player?.start()
             paused = false
+            CallRecorder.setRemotePaused(false)
             notifyUpdate()
             postNotification()
         } catch (_: Exception) {
@@ -203,6 +205,7 @@ object RadioShowPlayer {
                 start()
             }
             paused = false
+            CallRecorder.setRemoteFile(seg.path)
             notifyUpdate()
             postNotification()
         } catch (_: Exception) {
@@ -253,6 +256,7 @@ object RadioShowPlayer {
     }
 
     private fun stopInternal() {
+        CallRecorder.clearRemoteFile()
         releasePlayer()
         started = false
         paused = false

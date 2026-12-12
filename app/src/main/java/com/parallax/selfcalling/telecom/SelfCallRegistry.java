@@ -4,6 +4,7 @@ import android.content.Context;
 import android.telecom.Connection;
 
 import com.parallax.selfcalling.audio.CallFilePlayer;
+import com.parallax.selfcalling.audio.CallRecorder;
 import com.parallax.selfcalling.audio.LoopbackEngine;
 import com.parallax.selfcalling.audio.RadioShowPlayer;
 import com.parallax.selfcalling.util.Preset;
@@ -198,6 +199,10 @@ public final class SelfCallRegistry {
             stopAudio();
             return;
         }
+        // Auto-record (Settings toggle): one continuous file per call session,
+        // started before the voice path so its first samples are captured.
+        CallRecorder.startIfEnabled(c.getContext(), c.getPreset().name);
+        CallRecorder.resume();
         Preset p = c.getPreset();
         if (Preset.VOICE_FILE.equals(p.voice)) {
             LoopbackEngine.stop();
@@ -219,6 +224,7 @@ public final class SelfCallRegistry {
     /** Pauses in place so Unhold continues the same track. Live mic has no persisted
      *  position, so it is stopped and restarted like before. */
     private static void pauseAudio(String voice, SelfCallConnection held) {
+        CallRecorder.pause();
         if (Preset.VOICE_FILE.equals(voice)) {
             CallFilePlayer.pause();
             sPausedConnection = held;
@@ -237,6 +243,7 @@ public final class SelfCallRegistry {
 
     /** Resumes the exact player that was paused by Hold. */
     private static void resumeAudio() {
+        CallRecorder.resume();
         SelfCallConnection held = sPausedConnection;
         clearPaused();
         if (held == null || held.isEnded()) return;
@@ -253,6 +260,7 @@ public final class SelfCallRegistry {
     }
 
     private static void stopAudio() {
+        CallRecorder.stop();
         clearPaused();
         CallFilePlayer.stop();
         LoopbackEngine.stop();
