@@ -1,6 +1,7 @@
 package com.parallax.selfcalling.telecom;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.telecom.Conference;
@@ -105,14 +106,21 @@ public class SelfCallConference extends Conference {
         // the dialer's Merge button is pressed while the conference is the focused call.
         if (connection == null) return;
         if (!(connection instanceof SelfCallConnection) || !addChild((SelfCallConnection) connection)) {
-            connection.notifyConferenceMergeFailed();
+            notifyMergeFailed(connection);
         }
     }
 
     @Override
     public void onMerge(Conference conference) {
         // Merging two conferences is outside the self-call scope.
-        notifyConferenceMergeFailed();
+        notifyMergeFailed(this);
+    }
+
+    /** notifyConferenceMergeFailed is API 30+; on older versions there is no failure signal to send. */
+    private void notifyMergeFailed(Connection connection) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            connection.notifyConferenceMergeFailed();
+        }
     }
 
     @Override
