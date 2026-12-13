@@ -113,7 +113,8 @@ public class SelfCallConference extends Conference {
     @Override
     public void onMerge(Conference conference) {
         // Merging two conferences is outside the self-call scope.
-        if (Build.VERSION.SDK_INT >= 30) {
+        // Conference.notifyConferenceMergeFailed only exists from API 37.
+        if (Build.VERSION.SDK_INT >= 37) {
             notifyConferenceMergeFailed();
         }
     }
