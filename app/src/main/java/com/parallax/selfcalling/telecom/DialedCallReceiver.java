@@ -3,12 +3,13 @@ package com.parallax.selfcalling.telecom;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
-import android.telecom.TelecomManager;
 import android.telephony.PhoneNumberUtils;
+import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
+
+import java.util.Locale;
 
 import com.parallax.selfcalling.R;
 
@@ -21,10 +22,10 @@ import com.parallax.selfcalling.R;
  * (this phone has no SIM, and Samsung's dialer always targets the SIM account).
  *
  * <p>Safety: emergency numbers are never intercepted. Emergency status comes from the
- * platform ({@link TelecomManager#isEmergencyNumber} on API 24+,
- * {@link PhoneNumberUtils#isEmergencyNumber} below that), not from a hand-maintained
- * list — locale emergency codes differ and a fixed list with exact string matching
- * misses forms like {@code +112}. If the platform check throws or cannot be made,
+ * platform ({@link PhoneNumberUtils#isEmergencyNumber(String, String)} with the
+ * SIM/network/locale country), not from a hand-maintained list — locale emergency
+ * codes differ and a fixed list with exact string matching misses forms like
+ * {@code +112}. If the platform check throws or the country cannot be determined,
  * this receiver fails safe and leaves the dialer's call completely alone.
  */
 public class DialedCallReceiver extends BroadcastReceiver {
@@ -78,25 +79,49 @@ public class DialedCallReceiver extends BroadcastReceiver {
     static boolean isEmergencyNumber(Context context, String number) {
         String cleaned = number.trim().replaceAll("[\\s\\-().]", "");
         try {
-            if (Build.VERSION.SDK_INT >= 24) {
-                TelecomManager tm =
-                        (TelecomManager) context.getSystemService(Context.TELECOM_SERVICE);
-                if (tm != null && tm.isEmergencyNumber(cleaned)) return true;
+            String country = countryIso(context);
+            if (TextUtils.isEmpty(country)) {
+                // Cannot determine the locale emergency list: fail safe.
+                Log.w(TAG, "No country ISO available; not intercepting");
+                return true;
             }
-            // API 23 (and the platform fallback): PhoneNumberUtils knows the
-            // emergency codes for the current locale/SIM country.
-            if (PhoneNumberUtils.isEmergencyNumber(context, cleaned)) return true;
+            if (PhoneNumberUtils.isEmergencyNumber(cleaned, country)) return true;
             // International form of common codes ("+112", "00112") may slip past
-            // exact matching above on some builds; normalise and re-check digits.
+            // exact matching on some builds; normalise and re-check digits.
             String digits = cleaned.replaceAll("[^0-9]", "");
             if (digits.startsWith("00") && digits.length() > 2) {
                 String intl = digits.substring(2);
-                if (PhoneNumberUtils.isEmergencyNumber(context, intl)) return true;
+                if (PhoneNumberUtils.isEmergencyNumber(intl, country)) return true;
+            }
+            if (cleaned.startsWith("+") && digits.length() > 1
+                    && PhoneNumberUtils.isEmergencyNumber(digits, country)) {
+                return true;
             }
             return false;
         } catch (Exception e) {
             Log.w(TAG, "Emergency-number check failed; not intercepting: " + e.getMessage());
             return true;
         }
+    }
+
+    private static String countryIso(Context context) {
+        try {
+            TelephonyManager tm =
+                    (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+            if (tm != null) {
+                String iso = tm.getSimCountryIso();
+                if (!TextUtils.isEmpty(iso)) return iso;
+                iso = tm.getNetworkCountryIso();
+                if (!TextUtils.isEmpty(iso)) return iso;
+            }
+        } catch (Exception ignored) {
+            // Permission-gated on some builds: fall through to the locale.
+        }
+        try {
+            String country = Locale.getDefault().getCountry();
+            if (!TextUtils.isEmpty(country)) return country;
+        } catch (Exception ignored) {
+        }
+        return "";
     }
 }
