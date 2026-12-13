@@ -1,0 +1,49 @@
+import PhoneMockup from '../components/PhoneMockup';
+import { REPO_URL, RELEASES_URL } from './Header';
+
+export default function Hero() {
+  return (
+    <section className="hero" id="top">
+      <div className="container hero__grid">
+        <div className="hero__copy">
+          <span className="eyebrow-chip">
+            <span className="eyebrow-chip__dot" />
+            Open source &middot; Android &middot; No account
+          </span>
+          <h1>
+            Call yourself.
+            <br />
+            <span className="accent">On your terms.</span>
+          </h1>
+          <p className="hero__lead">
+            Self Calling turns your phone into its own caller: schedule a ring,
+            answer a text automatically, or play a voice clip, a recording or a
+            radio station into the call. Everything runs on your device.
+          </p>
+          <div className="hero__actions">
+            <a className="btn btn--primary" href={RELEASES_URL}>
+              Get Self Calling
+            </a>
+            <a
+              className="btn btn--outline"
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Read the source
+            </a>
+          </div>
+          <ul className="hero__meta">
+            <li>Free &amp; open source</li>
+            <li>Android 6.0+</li>
+            <li>Signed releases</li>
+          </ul>
+        </div>
+        <div className="hero__phone">
+          <div className="hero__glow" />
+          <PhoneMockup />
+        </div>
+      </div>
+    </section>
+  );
+}
