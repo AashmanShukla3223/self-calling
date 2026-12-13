@@ -200,6 +200,12 @@ public class SelfCallVideoProvider extends Connection.VideoProvider {
                     (CameraManager) ctx.getSystemService(Context.CAMERA_SERVICE);
             if (manager == null) return;
             try {
+                // Re-check here, not just in openCamera(): permission may have
+                // been revoked between posting this runnable and running it.
+                if (!hasCameraPermission()) {
+                    handleCallSessionEvent(SESSION_EVENT_CAMERA_FAILURE);
+                    return;
+                }
                 String target = id;
                 boolean known = false;
                 for (String candidate : manager.getCameraIdList()) {
@@ -214,6 +220,8 @@ public class SelfCallVideoProvider extends Connection.VideoProvider {
                     target = ids[0];
                 }
                 manager.openCamera(target, cameraCallback, cameraHandler);
+            } catch (SecurityException e) {
+                handleCallSessionEvent(SESSION_EVENT_CAMERA_FAILURE);
             } catch (Exception e) {
                 handleCallSessionEvent(SESSION_EVENT_CAMERA_FAILURE);
             }
