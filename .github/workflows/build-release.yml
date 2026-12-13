@@ -27,13 +27,20 @@ jobs:
             printf 'storeFile=release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
               "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
           else
-            echo "No keystore secret provided; building unsigned release."
+            echo "::error::No keystore secret provided; refusing to build an unsigned release."
+            exit 1
           fi
 
       - name: Build release APK
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           ./gradlew assembleGithubRelease --no-daemon
+
+      - name: Verify release APK is signed
+        run: |
+          APK=$(ls app/build/outputs/apk/github/release/*.apk)
+          APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

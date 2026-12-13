@@ -64,12 +64,3 @@ jobs:
             app/build/reports/lint-results-*.html
             app/build/reports/lint-results-*.txt
             app/build/test-results/
-
-      - name: Upload debug APKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-apks
-          if-no-files-found: ignore
-          path: |
-            app/build/outputs/apk/github/debug/*.apk
-            app/build/outputs/apk/fdroid/debug/*.apk
