@@ -113,10 +113,12 @@ public class SelfCallConference extends Conference {
     @Override
     public void onMerge(Conference conference) {
         // Merging two conferences is outside the self-call scope.
-        notifyMergeFailed(this);
+        if (Build.VERSION.SDK_INT >= 30) {
+            notifyConferenceMergeFailed();
+        }
     }
 
-    /** notifyConferenceMergeFailed is API 30+; on older versions there is no failure signal to send. */
+    /** Connection.notifyConferenceMergeFailed is API 30+; older versions have no failure signal. */
     private void notifyMergeFailed(Connection connection) {
         if (Build.VERSION.SDK_INT >= 30) {
             connection.notifyConferenceMergeFailed();
