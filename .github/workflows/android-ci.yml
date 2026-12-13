@@ -21,7 +21,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', '**/build.gradle.kts', 'settings.gradle.kts') }}
+          key: ${{ runner.os }}-gradle-v1
           restore-keys: |
             ${{ runner.os }}-gradle-
 
