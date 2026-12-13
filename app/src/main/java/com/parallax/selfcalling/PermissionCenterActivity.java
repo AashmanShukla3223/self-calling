@@ -79,13 +79,60 @@ public class PermissionCenterActivity extends Activity {
         reload();
     }
 
+    /**
+     * Whether a permission counts as granted on this device. Special-access and
+     * newer-than-the-OS permissions cannot be judged with checkSelfPermission:
+     * SCHEDULE_EXACT_ALARM is app-access granted in Settings (checked via
+     * AlarmManager.canScheduleExactAlarms), and permissions that do not exist yet
+     * on this Android version (ANSWER_PHONE_CALLS &lt;26, READ_PHONE_NUMBERS &lt;30,
+     * POST_NOTIFICATIONS &lt;33) must not be reported as missing.
+     */
+    private boolean isEffectivelyGranted(String perm) {
+        if (android.Manifest.permission.SCHEDULE_EXACT_ALARM.equals(perm)) {
+            return exactAlarmsAllowed();
+        }
+        int sdk = android.os.Build.VERSION.SDK_INT;
+        if (sdk < 26 && android.Manifest.permission.ANSWER_PHONE_CALLS.equals(perm)) return true;
+        if (sdk < 30 && android.Manifest.permission.READ_PHONE_NUMBERS.equals(perm)) return true;
+        if (sdk < 33 && android.Manifest.permission.POST_NOTIFICATIONS.equals(perm)) return true;
+        return checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean exactAlarmsAllowed() {
+        if (android.os.Build.VERSION.SDK_INT < 31) return true;
+        try {
+            android.app.AlarmManager am = getSystemService(android.app.AlarmManager.class);
+            return am != null && am.canScheduleExactAlarms();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** SCHEDULE_EXACT_ALARM is special app access, not a runtime permission. */
+    private void openExactAlarmSettings() {
+        Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+        i.setData(Uri.parse("package:" + getPackageName()));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(i);
+        } catch (Exception e) {
+            Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            fallback.setData(Uri.parse("package:" + getPackageName()));
+            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(fallback);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     private void reload() {
         b.permList.removeAllViews();
         for (int i = 0; i < PERMS.length; i++) {
             String label = getString(PERMS[i][0]);
             String perm = PERM_NAMES[i];
             String rationale = getString(PERMS[i][1]);
-            boolean granted = checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED;
+            boolean granted = isEffectivelyGranted(perm);
 
             View row = LayoutInflater.from(this).inflate(android.R.layout.simple_list_item_2, b.permList, false);
             TextView t1 = row.findViewById(android.R.id.text1);
@@ -100,7 +147,9 @@ public class PermissionCenterActivity extends Activity {
             row.setClickable(true);
             row.setFocusable(true);
             row.setOnClickListener(v -> {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                if (android.Manifest.permission.SCHEDULE_EXACT_ALARM.equals(perm)) {
+                    openExactAlarmSettings();
+                } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
                     requestPermissions(new String[]{perm}, 1001);
                 }
             });
@@ -112,8 +161,27 @@ public class PermissionCenterActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         reload();
-        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (grantResults.length == 0) {
+            Toast.makeText(this, R.string.perm_denied_call, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean allGranted = true;
+        boolean permanentlyDenied = false;
+        for (int i = 0; i < grantResults.length; i++) {
+            if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
+                allGranted = false;
+                if (i < permissions.length
+                        && !shouldShowRequestPermissionRationale(permissions[i])) {
+                    permanentlyDenied = true;
+                }
+            }
+        }
+        if (allGranted) {
             Toast.makeText(this, R.string.perm_toast_granted, Toast.LENGTH_SHORT).show();
+        } else if (permanentlyDenied) {
+            Toast.makeText(this, R.string.perm_permanently_denied, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this, R.string.perm_denied_call, Toast.LENGTH_SHORT).show();
         }
     }
 

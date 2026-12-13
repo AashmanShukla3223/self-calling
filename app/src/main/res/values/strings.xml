@@ -302,6 +302,12 @@
     <string name="perm_not_granted_label">NOT GRANTED</string>
     <string name="widget_not_configured">Not configured</string>
     <string name="widget_tap_to_configure">Tap to configure</string>
+    <string name="perm_needed_call">Phone permission is needed to place or receive the simulated call</string>
+    <string name="perm_denied_call">Permission denied — the call was not placed</string>
+    <string name="perm_permanently_denied">Permission permanently denied. Open App Settings / Permissions to allow it manually.</string>
+    <string name="perm_needed_sms">SMS permissions are needed to receive messages and send auto-replies</string>
+    <string name="perm_mic_needed">Microphone permission is needed for live microphone voice and recording</string>
+    <string name="perm_mic_denied">Microphone permission denied — this feature is unavailable</string>
     <string name="perm_place_calls">Place calls</string>
     <string name="perm_answer_calls">Answer calls</string>
     <string name="perm_read_numbers">Read phone numbers</string>

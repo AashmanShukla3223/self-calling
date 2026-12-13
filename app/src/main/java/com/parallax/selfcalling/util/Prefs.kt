@@ -20,20 +20,26 @@ object Prefs {
         try {
             val arr = JSONArray(sp(c).getString("presets", "[]"))
             for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                val files = ArrayList<String>()
-                if (o.has("voiceFiles")) {
-                    val fa = o.getJSONArray("voiceFiles")
-                    for (j in 0 until fa.length()) files.add(fa.getString(j))
+                // Skip one malformed entry instead of discarding every preset.
+                try {
+                    val o = arr.getJSONObject(i)
+                    val files = ArrayList<String>()
+                    if (o.has("voiceFiles")) {
+                        val fa = o.getJSONArray("voiceFiles")
+                        for (j in 0 until fa.length()) files.add(fa.getString(j))
+                    }
+                    out.add(Preset(
+                        o.getString("name"),
+                        o.getString("number"),
+                        o.optString("voice", Preset.VOICE_MIC),
+                        if (o.has("voiceFile")) o.getString("voiceFile") else null,
+                        if (files.isEmpty()) null else files,
+                        o.optBoolean("video", false),
+                        if (o.has("smsAutoReplyMessage")) o.getString("smsAutoReplyMessage") else null,
+                        o.optString("smsAutoReplyKeyword", "")
+                    ))
+                } catch (_: Exception) {
                 }
-                out.add(Preset(
-                    o.getString("name"),
-                    o.getString("number"),
-                    o.optString("voice", Preset.VOICE_MIC),
-                    if (o.has("voiceFile")) o.getString("voiceFile") else null,
-                    if (files.isEmpty()) null else files,
-                    o.optBoolean("video", false)
-                ))
             }
         } catch (_: Exception) {
         }
@@ -62,6 +68,8 @@ object Prefs {
                 for (f in p.chainedFiles()) fa.put(f)
                 if (fa.length() > 0) o.put("voiceFiles", fa)
                 o.put("video", p.video)
+                if (p.smsAutoReplyMessage != null) o.put("smsAutoReplyMessage", p.smsAutoReplyMessage)
+                o.put("smsAutoReplyKeyword", p.smsAutoReplyKeyword)
                 arr.put(o)
             }
             sp(c).edit().putString("presets", arr.toString()).apply()

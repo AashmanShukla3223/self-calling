@@ -54,23 +54,30 @@ object ShortcutSets {
         try {
             val arr = JSONArray(sp(c).getString(KEY_SETS, "[]"))
             for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                val steps = mutableListOf<ShortcutStep>()
-                val sa = o.optJSONArray("steps")
-                if (sa != null) {
-                    for (j in 0 until sa.length()) {
-                        val so = sa.getJSONObject(j)
-                        steps.add(ShortcutStep(
-                            Preset.fromJson(so.getJSONObject("snapshot")),
-                            so.optInt("delaySec", 0),
-                            so.optString("type", ShortcutStep.TYPE_CALL),
-                            so.optString("messageText", ""),
-                            so.optInt("ringTimeoutSec", -1),
-                            so.optInt("autoAnswerSec", -2)
-                        ))
+                // Skip one malformed set/step instead of discarding every set.
+                try {
+                    val o = arr.getJSONObject(i)
+                    val steps = mutableListOf<ShortcutStep>()
+                    val sa = o.optJSONArray("steps")
+                    if (sa != null) {
+                        for (j in 0 until sa.length()) {
+                            try {
+                                val so = sa.getJSONObject(j)
+                                steps.add(ShortcutStep(
+                                    Preset.fromJson(so.getJSONObject("snapshot")),
+                                    so.optInt("delaySec", 0),
+                                    so.optString("type", ShortcutStep.TYPE_CALL),
+                                    so.optString("messageText", ""),
+                                    so.optInt("ringTimeoutSec", -1),
+                                    so.optInt("autoAnswerSec", -2)
+                                ))
+                            } catch (_: Exception) {
+                            }
+                        }
                     }
+                    out.add(ShortcutSet(o.getInt("id"), o.getString("name"), steps))
+                } catch (_: Exception) {
                 }
-                out.add(ShortcutSet(o.getInt("id"), o.getString("name"), steps))
             }
         } catch (_: Exception) {
         }

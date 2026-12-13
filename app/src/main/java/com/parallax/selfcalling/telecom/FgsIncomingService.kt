@@ -28,7 +28,28 @@ class FgsIncomingService : Service() {
 
     data class FireEntry(val id: Int, val delayMs: Long, val fireAt: Long, val runnable: Runnable)
 
+    override fun onCreate() {
+        super.onCreate()
+        synchronized(this.javaClass) { liveInstance = this }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /** Drops one countdown entry (used by CallScheduler.cancelOne). */
+    fun removeEntry(id: Int) {
+        val removed: List<FireEntry>
+        synchronized(entries) {
+            removed = entries.filter { it.id == id }
+            entries.removeAll { it.id == id }
+        }
+        for (e in removed) h.removeCallbacks(e.runnable)
+        if (removed.isEmpty()) return
+        if (synchronized(entries) { entries.isEmpty() }) {
+            stopSelf()
+        } else {
+            updateNotification()
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_CANCEL) {
@@ -53,17 +74,20 @@ class FgsIncomingService : Service() {
         val holder = arrayOfNulls<Runnable>(1)
         val runnable = Runnable {
             try {
-                if (presetSnapshot != null) {
-                    TelecomHelper.simulateIncoming(this, presetSnapshot, ringTimeout)
-                } else if (presetIndex >= 0) {
-                    TelecomHelper.simulateIncoming(this, presetIndex)
-                } else {
-                    TelecomHelper.simulateIncoming(this)
+                // Exactly one of {this countdown, the AlarmManager backstop}
+                // may ring a given scheduled call; the loser stands down.
+                if (CallScheduler.claimFired(this, id)) {
+                    if (presetSnapshot != null) {
+                        TelecomHelper.simulateIncoming(this, presetSnapshot, ringTimeout)
+                    } else if (presetIndex >= 0) {
+                        TelecomHelper.simulateIncoming(this, presetIndex)
+                    } else {
+                        TelecomHelper.simulateIncoming(this)
+                    }
                 }
             } catch (e: Exception) {
                 android.util.Log.w("SelfCall", "delayed incoming: ${e.message}")
             } finally {
-                if (id >= 0) CallScheduler.clearFired(this, id)
                 synchronized(entries) { entries.removeAll { it.runnable === holder[0] } }
                 updateNotification()
                 if (synchronized(entries) { entries.isEmpty() }) stopSelf()
@@ -71,7 +95,14 @@ class FgsIncomingService : Service() {
         }
         holder[0] = runnable
         val entry = FireEntry(id, delayMs, fireAt, runnable)
-        synchronized(entries) { entries.add(entry) }
+        synchronized(entries) {
+            // A duplicate delivery for the same id replaces, never double-rings.
+            if (id >= 0) {
+                for (old in entries.filter { it.id == id }) h.removeCallbacks(old.runnable)
+                entries.removeAll { it.id == id }
+            }
+            entries.add(entry)
+        }
 
         h.postDelayed(runnable, delayMs.coerceAtLeast(0L))
         updateNotification()
@@ -135,10 +166,20 @@ class FgsIncomingService : Service() {
             for (e in entries) h.removeCallbacks(e.runnable)
             entries.clear()
         }
+        synchronized(this.javaClass) {
+            if (liveInstance === this) liveInstance = null
+        }
         super.onDestroy()
     }
 
     companion object {
+        @Volatile private var liveInstance: FgsIncomingService? = null
+
+        /** Cancels one countdown entry in the running service, if any. No service is started. */
+        @JvmStatic
+        fun cancelEntry(id: Int) {
+            liveInstance?.removeEntry(id)
+        }
         const val EXTRA_DELAY_MS = "delay_ms"
         const val EXTRA_PRESET_INDEX = "preset_index"
         const val EXTRA_PRESET_SNAPSHOT = "preset_snapshot"

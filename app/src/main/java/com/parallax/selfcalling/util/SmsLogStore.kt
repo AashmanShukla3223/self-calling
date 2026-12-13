@@ -20,14 +20,35 @@ object SmsLogStore {
         try {
             val arr = JSONArray(sp(c).getString(KEY_SMS_LOG, "[]"))
             for (i in 0 until arr.length()) {
-                out.add(SmsEntry.fromJson(arr.getJSONObject(i)))
+                // Skip one malformed entry instead of discarding the whole log.
+                try {
+                    out.add(SmsEntry.fromJson(arr.getJSONObject(i)))
+                } catch (_: Exception) {
+                }
             }
         } catch (_: Exception) {
         }
         return out
     }
 
+    /**
+     * Updates the status of the entry with [id] (sent/delivery callback results).
+     * No-op for legacy entries without an id or unknown ids.
+     */
     @JvmStatic
+    @Synchronized
+    fun updateStatus(c: Context, id: String, status: String) {
+        if (id.isEmpty()) return
+        val list = all(c)
+        val idx = list.indexOfFirst { it.id == id }
+        if (idx < 0) return
+        val e = list[idx]
+        list[idx] = SmsEntry(e.timestamp, e.direction, e.number, e.message, status, e.id)
+        save(c, list)
+    }
+
+    @JvmStatic
+    @Synchronized
     fun save(c: Context, list: List<SmsEntry>) {
         try {
             val arr = JSONArray()
@@ -42,6 +63,7 @@ object SmsLogStore {
     }
 
     @JvmStatic
+    @Synchronized
     fun add(c: Context, entry: SmsEntry) {
         val list = all(c)
         list.add(0, entry)

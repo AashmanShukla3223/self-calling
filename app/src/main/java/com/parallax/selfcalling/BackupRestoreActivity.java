@@ -64,12 +64,10 @@ public class BackupRestoreActivity extends Activity {
         Uri uri = data.getData();
         if (requestCode == REQ_EXPORT) {
             new Thread(() -> {
-                try {
-                    OutputStream out = getContentResolver().openOutputStream(uri);
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
                     if (out != null) {
                         String json = BackupRestore.export(this);
                         out.write(json.getBytes("UTF-8"));
-                        out.close();
                         new Handler(Looper.getMainLooper()).post(() ->
                                 Toast.makeText(this, "Exported", Toast.LENGTH_SHORT).show());
                     }
@@ -81,17 +79,23 @@ public class BackupRestoreActivity extends Activity {
         } else if (requestCode == REQ_IMPORT) {
             new Thread(() -> {
                 try {
-                    InputStream in = getContentResolver().openInputStream(uri);
-                    if (in != null) {
-                        byte[] buf = new byte[in.available()];
-                        int read = in.read(buf);
-                        in.close();
-                        String json = new String(buf, 0, read, "UTF-8");
-                        boolean ok = BackupRestore.importData(this, json);
-                        new Handler(Looper.getMainLooper()).post(() ->
-                                Toast.makeText(this, ok ? "Imported" : "Import failed",
-                                        Toast.LENGTH_SHORT).show());
+                    // Read to EOF: available()+single read() truncates large
+                    // backups and silently corrupted the import.
+                    String json;
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        if (in == null) throw new java.io.IOException("Cannot open file");
+                        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) != -1) {
+                            bos.write(buf, 0, n);
+                        }
+                        json = bos.toString("UTF-8");
                     }
+                    boolean ok = BackupRestore.importData(this, json);
+                    new Handler(Looper.getMainLooper()).post(() ->
+                            Toast.makeText(this, ok ? "Imported" : "Import failed",
+                                    Toast.LENGTH_SHORT).show());
                 } catch (Exception e) {
                     new Handler(Looper.getMainLooper()).post(() ->
                             Toast.makeText(this, "Import failed", Toast.LENGTH_SHORT).show());

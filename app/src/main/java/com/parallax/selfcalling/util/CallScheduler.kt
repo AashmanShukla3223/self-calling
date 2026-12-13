@@ -28,26 +28,33 @@ object CallScheduler {
 
     private fun sp(c: Context) = c.getSharedPreferences("selfcall", Context.MODE_PRIVATE)
 
+    @Synchronized
     private fun load(c: Context): MutableList<Pending> {
         val out = mutableListOf<Pending>()
         try {
             val arr = JSONArray(sp(c).getString(KEY_PENDING, "[]"))
             for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                val preset = if (o.has("preset") && o.get("preset") is JSONObject) {
-                    Preset.fromJson(o.getJSONObject("preset"))
-                } else {
-                    val idx = o.optInt("presetIndex", Prefs.activeIndex(c))
-                    val all = Prefs.presets(c)
-                    all.getOrElse(idx) { Prefs.activePreset(c) }
+                // Skip one malformed entry instead of losing every pending call.
+                try {
+                    val o = arr.getJSONObject(i)
+                    val preset = if (o.has("preset") && o.get("preset") is JSONObject) {
+                        Preset.fromJson(o.getJSONObject("preset"))
+                    } else {
+                        val idx = o.optInt("presetIndex", Prefs.activeIndex(c))
+                        val all = Prefs.presets(c)
+                        all.getOrElse(idx) { Prefs.activePreset(c) }
+                    }
+                    out.add(Pending(o.getInt("id"), o.getLong("at"), preset, o.optInt("ringTimeout", -1)))
+                } catch (_: Exception) {
                 }
-                out.add(Pending(o.getInt("id"), o.getLong("at"), preset, o.optInt("ringTimeout", -1)))
             }
         } catch (_: Exception) {
         }
-        return out
+        // De-duplicate by id (a corrupted/double-written list must not double-ring).
+        return out.distinctBy { it.id }.toMutableList()
     }
 
+    @Synchronized
     private fun save(c: Context, list: List<Pending>) {
         val arr = JSONArray()
         for (p in list) {
@@ -61,6 +68,7 @@ object CallScheduler {
         sp(c).edit().putString(KEY_PENDING, arr.toString()).apply()
     }
 
+    @Synchronized
     private fun nextId(c: Context): Int {
         val n = sp(c).getInt(KEY_NEXT_ID, 1)
         sp(c).edit().putInt(KEY_NEXT_ID, n + 1).apply()
@@ -76,6 +84,67 @@ object CallScheduler {
                 .putExtra("preset_snapshot", preset.toJson().toString())
                 .putExtra("ring_timeout", ringTimeout),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    /**
+     * Whether exact alarms may be scheduled right now. SCHEDULE_EXACT_ALARM is
+     * special app access (Settings), not a runtime permission; on API 31+ the
+     * only reliable check is AlarmManager.canScheduleExactAlarms(). A Security-
+     * or RemoteException here is treated as "not allowed" (fail to window alarms).
+     */
+    @JvmStatic
+    fun canScheduleExact(c: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 31) return true
+        return try {
+            val am = c.getSystemService(AlarmManager::class.java) ?: return false
+            am.canScheduleExactAlarms()
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * (Re)registers the AlarmManager alarm for one pending call. Uses an inexact
+     * window when exact alarms are unavailable or were revoked between the check
+     * and the call (setExactAndAllowWhileIdle throws SecurityException then).
+     * PendingIntent identity is (action, requestCode=id), so re-registering the
+     * same id replaces the previous alarm instead of duplicating it.
+     */
+    private fun registerAlarm(c: Context, p: Pending) {
+        val am = try {
+            c.getSystemService(AlarmManager::class.java)
+        } catch (_: Exception) {
+            null
+        } ?: return
+        val op = alarmOp(c, p.id, p.preset, p.ringTimeout)
+        if (canScheduleExact(c)) {
+            try {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, p.at, op)
+                return
+            } catch (_: Exception) {
+                // Permission revoked in the race window: fall through to a window.
+            }
+        }
+        try {
+            am.setWindow(AlarmManager.RTC_WAKEUP, p.at, 15_000, op)
+        } catch (_: Exception) {
+        }
+    }
+
+    /**
+     * Restores pending calls after reboot (BootReceiver) or returns them for
+     * re-registration: drops entries whose time passed while the device was off
+     * (ringing late for a stale simulated call would be surprising and wrong),
+     * re-registers alarms for the rest. Idempotent — safe to call repeatedly.
+     */
+    @JvmStatic
+    @Synchronized
+    fun restoreAfterBoot(c: Context): Int {
+        val now = System.currentTimeMillis()
+        val future = load(c).filter { it.at > now }
+        save(c, future)
+        for (p in future) registerAlarm(c, p)
+        return future.size
+    }
 
     /** Opens system exact-alarm settings when a long delayed ring would miss the clock. */
     @JvmStatic
@@ -113,6 +182,7 @@ object CallScheduler {
 
     @JvmStatic
     @JvmOverloads
+    @Synchronized
     fun fireIncomingAt(c: Context, at: Long, preset: Preset, ringTimeout: Int = -1) {
         val delayMs = at - System.currentTimeMillis()
         if (delayMs <= 0) {
@@ -121,9 +191,17 @@ object CallScheduler {
         }
         val delaySec = (delayMs + 999) / 1000
         val id = nextId(c)
+        val pending = Pending(id, at, preset, ringTimeout)
         val list = load(c)
-        list.add(Pending(id, at, preset, ringTimeout))
+        list.add(pending)
         save(c, list)
+
+        // Always register an AlarmManager backstop. Short waits ring via the
+        // foreground service (on-time countdown notification), but if the
+        // process/service dies first the alarm still fires; claimFired() in
+        // both paths guarantees exactly one ring. Long waits rely on the
+        // alarm alone (no service running for hours).
+        registerAlarm(c, pending)
 
         if (delaySec <= 180) {
             // short wait: use foreground service for on-time ring
@@ -132,23 +210,21 @@ object CallScheduler {
                 .putExtra(FgsIncomingService.EXTRA_PRESET_SNAPSHOT, preset.toJson().toString())
                 .putExtra(FgsIncomingService.EXTRA_RING_TIMEOUT, ringTimeout)
                 .putExtra("id", id)
-            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s) else c.startService(s)
+            try {
+                if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s) else c.startService(s)
+            } catch (_: Exception) {
+                // Foreground start refused (background limits): the alarm
+                // backstop above still rings the call.
+            }
             return
         }
 
-        ensureExactAlarms(c)
-        val am = c.getSystemService(AlarmManager::class.java) ?: return
-        val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
-        val op = alarmOp(c, id, preset, ringTimeout)
-        if (exact) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, op)
-        } else {
-            am.setWindow(AlarmManager.RTC_WAKEUP, at, 15_000, op)
-        }
+        if (!canScheduleExact(c)) ensureExactAlarms(c)
     }
 
     /** Cancels ALL pending incoming calls. */
     @JvmStatic
+    @Synchronized
     fun cancel(c: Context) {
         for (p in load(c)) {
             try {
@@ -164,16 +240,22 @@ object CallScheduler {
         save(c, emptyList())
     }
 
-    /** Cancels one pending call by id. */
+    /** Cancels one pending call by id, including its in-service countdown entry. */
     @JvmStatic
+    @Synchronized
     fun cancelOne(c: Context, id: Int) {
         val list = load(c)
-        val target = list.firstOrNull { it.id == id } ?: return
+        val target = list.firstOrNull { it.id == id } ?: run {
+            // Still tell a live FGS service to drop the entry, if any.
+            FgsIncomingService.cancelEntry(id)
+            return
+        }
         try {
             c.getSystemService(AlarmManager::class.java)?.cancel(alarmOp(c, target.id, target.preset, target.ringTimeout))
         } catch (_: Exception) {
         }
         save(c, list.filter { it.id != id })
+        FgsIncomingService.cancelEntry(id)
     }
 
     /** Epoch ms of the earliest pending call; 0 = none. */
@@ -194,9 +276,26 @@ object CallScheduler {
 
     /** Removes a fired pending entry by id. */
     @JvmStatic
+    @Synchronized
     fun clearFired(c: Context, id: Int) {
         if (id < 0) return
         save(c, load(c).filter { it.id != id })
+    }
+
+    /**
+     * Atomically claims a pending call for firing: removes it and returns true
+     * only for the first caller. The FGS countdown and the AlarmManager backstop
+     * race at the ring time; whichever claims first rings, the other stands down,
+     * so a scheduled call can never ring twice. Legacy ids (&lt; 0) always claim.
+     */
+    @JvmStatic
+    @Synchronized
+    fun claimFired(c: Context, id: Int): Boolean {
+        if (id < 0) return true
+        val list = load(c)
+        if (list.none { it.id == id }) return false
+        save(c, list.filter { it.id != id })
+        return true
     }
 
     /** "in 3s" / "in 12min 05s" / "in 2h 05min 09s" — time left until the earliest ring. */

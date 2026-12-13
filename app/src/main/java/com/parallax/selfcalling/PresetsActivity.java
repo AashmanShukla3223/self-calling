@@ -141,7 +141,11 @@ public class PresetsActivity extends Activity {
                     List<Preset> list = new ArrayList<>(items);
                     if (position >= 0) {
                         Preset old = items.get(position);
-                        list.set(position, new Preset(n, m, old.voice, old.voiceFile));
+                        // Preserve every field the editor does not touch (voice
+                        // files, video, per-preset SMS auto-reply).
+                        list.set(position, new Preset(n, m, old.voice, old.voiceFile,
+                                old.voiceFiles, old.video,
+                                old.smsAutoReplyMessage, old.smsAutoReplyKeyword));
                     } else {
                         list.add(new Preset(n, m));
                     }

@@ -28,6 +28,10 @@ public class VoiceActivity extends Activity {
     private static final int REQ_PICK = 11;
     private static final int REQ_MIC = 12;
     private static final int REQ_RECORD = 13;
+    private static final int REQ_MIC_MODE = 14;
+
+    /** Voice mode waiting on the microphone permission (Live mic radio tap). */
+    private String pendingMicMode;
 
     private ActivityVoiceBinding b;
     private int index;
@@ -64,6 +68,18 @@ public class VoiceActivity extends Activity {
             if (Preset.VOICE_RADIO.equals(target) && !hasStationSongs()) {
                 Toast.makeText(this, R.string.radio_need_songs, Toast.LENGTH_SHORT).show();
                 sync();
+                return;
+            }
+            if (Preset.VOICE_MIC.equals(target)
+                    && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                // Live mic cannot work without the permission; ask now and only
+                // save the mode if the user grants it.
+                pendingMicMode = target;
+                sync();
+                Toast.makeText(this, R.string.perm_mic_needed, Toast.LENGTH_LONG).show();
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},
+                        REQ_MIC_MODE);
                 return;
             }
             save(target, preset.chainedFiles(), preset.video);
@@ -147,7 +163,8 @@ public class VoiceActivity extends Activity {
         List<Preset> all = Prefs.presets(this);
         Preset old = all.get(index);
         String first = (files == null || files.isEmpty()) ? null : files.get(0);
-        all.set(index, new Preset(old.name, old.number, mode, first, files, video));
+        all.set(index, new Preset(old.name, old.number, mode, first, files, video,
+                old.smsAutoReplyMessage, old.smsAutoReplyKeyword));
         Prefs.savePresets(this, all);
         preset = all.get(index);
         sync();
@@ -234,9 +251,28 @@ public class VoiceActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        if (requestCode == REQ_MIC && grantResults.length > 0
-                && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            startActivity(new Intent(this, RecordActivity.class));
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        boolean granted = grantResults.length > 0;
+        for (int r : grantResults) {
+            if (r != android.content.pm.PackageManager.PERMISSION_GRANTED) granted = false;
+        }
+        if (requestCode == REQ_MIC) {
+            if (granted) {
+                startActivityForResult(new Intent(this, RecordActivity.class), REQ_RECORD);
+            } else {
+                Toast.makeText(this, R.string.perm_mic_denied, Toast.LENGTH_LONG).show();
+            }
+        } else if (requestCode == REQ_MIC_MODE) {
+            String mode = pendingMicMode;
+            pendingMicMode = null;
+            if (granted && mode != null
+                    && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                save(mode, preset.chainedFiles(), preset.video);
+            } else {
+                Toast.makeText(this, R.string.perm_mic_denied, Toast.LENGTH_LONG).show();
+                sync();
+            }
         }
     }
 }

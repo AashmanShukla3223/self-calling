@@ -45,6 +45,7 @@ public class RecordActivity extends Activity {
     }
 
     private void startRecording() {
+        if (recording || rec != null) return; // never stack two MediaRecorders
         File dir = new File(getFilesDir(), "audio");
         dir.mkdirs();
         out = new File(dir, "recording.m4a");
@@ -62,6 +63,12 @@ public class RecordActivity extends Activity {
             tick();
         } catch (Exception e) {
             recording = false;
+            try {
+                rec.release();
+            } catch (Exception ignored) {
+            }
+            rec = null;
+            if (out != null) out.delete();
             Toast.makeText(this, R.string.record_failed, Toast.LENGTH_SHORT).show();
             finish();
         }
@@ -102,11 +109,17 @@ public class RecordActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        if (requestCode == REQ_MIC && grantResults.length > 0
-                && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_MIC) return;
+        boolean granted = grantResults.length > 0;
+        for (int r : grantResults) {
+            if (r != android.content.pm.PackageManager.PERMISSION_GRANTED) granted = false;
+        }
+        if (granted && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             startRecording();
         } else {
-            Toast.makeText(this, R.string.record_failed, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.perm_mic_denied, Toast.LENGTH_LONG).show();
             finish();
         }
     }
