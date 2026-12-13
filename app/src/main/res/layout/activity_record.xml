@@ -10,7 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="●"
-        android:textColor="#E53935"
+        android:textColor="@color/error"
         android:textSize="28sp" />
 
     <TextView
@@ -40,6 +40,6 @@
         android:paddingTop="10dp"
         android:paddingBottom="10dp"
         android:text="@string/record_stop"
-        android:textColor="#E53935"
+        android:textColor="@color/error"
         android:textSize="14sp" />
 </LinearLayout>

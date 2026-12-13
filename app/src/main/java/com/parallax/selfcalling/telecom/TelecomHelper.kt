@@ -234,6 +234,10 @@ object TelecomHelper {
         return try {
             tm.placeCall(dialedCallUri(number), extras)
             true
+        } catch (e: SecurityException) {
+            android.util.Log.w("SelfCall", "connectDialedCall: ${e.message}")
+            restoreTelOnly(c)
+            false
         } catch (e: Exception) {
             android.util.Log.w("SelfCall", "connectDialedCall: ${e.message}")
             restoreTelOnly(c)

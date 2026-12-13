@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -33,6 +34,7 @@
             android:text="@string/shortcut_editor_section_name" />
 
         <EditText
+                style="@style/WidgetEditText"
             android:id="@+id/edtName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -87,6 +89,7 @@
             android:orientation="horizontal">
 
             <Button
+                style="@style/WidgetButtonPrimary"
                 android:id="@+id/btnSave"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -94,6 +97,7 @@
                 android:text="@string/action_save" />
 
             <Button
+                style="@style/WidgetButtonOutline"
                 android:id="@+id/btnRun"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -101,6 +105,7 @@
                 android:text="@string/action_run" />
 
             <Button
+                style="@style/WidgetButtonOutline"
                 android:id="@+id/btnPin"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

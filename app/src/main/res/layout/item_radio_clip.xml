@@ -46,7 +46,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:background="@drawable/btn_outline"
+        android:background="@drawable/text_field_bg"
         android:hint="@string/radio_fallback_hint"
         android:padding="10dp"
         android:textColor="@color/text_primary"

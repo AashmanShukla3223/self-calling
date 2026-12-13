@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -53,6 +54,7 @@
     </ScrollView>
 
     <Button
+                style="@style/WidgetButtonOutline"
         android:id="@+id/btnOpenSettings"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

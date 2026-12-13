@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -75,6 +76,7 @@
                     android:textSize="13sp" />
 
                 <Button
+                style="@style/WidgetButtonOutline"
                     android:id="@+id/btnExport"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -110,10 +112,12 @@
                     android:textSize="13sp" />
 
                 <Button
+                style="@style/WidgetButtonOutline"
                     android:id="@+id/btnImport"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/backup_import_button" />
+                    android:text="@string/backup_import_button"
+                    android:textColor="@color/error" />
             </LinearLayout>
 
         </LinearLayout>

@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -31,7 +32,7 @@
                 android:id="@+id/editName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/btn_outline"
+                android:background="@drawable/text_field_bg"
                 android:hint="@string/radio_name_hint"
                 android:padding="12dp"
                 android:textColor="@color/text_primary"
@@ -125,13 +126,14 @@
             </LinearLayout>
 
             <Button
+                style="@style/WidgetButtonPrimary"
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:background="@drawable/fab_circle"
+                android:background="@drawable/btn_primary"
                 android:text="@string/radio_save"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/on_accent"
                 android:textSize="15sp" />
 
             <Button

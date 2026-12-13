@@ -143,7 +143,17 @@ public class PermissionCenterActivity extends Activity {
                     ? getResources().getColor(R.color.text_primary)
                     : getResources().getColor(R.color.text_secondary));
             t2.setText(rationale);
-            row.setPadding(8, 8, 8, 8);
+            int dp16 = (int) (16 * getResources().getDisplayMetrics().density);
+            int dp8 = dp16 / 2;
+            row.setPadding(dp16, dp8, dp16, dp8);
+            row.setMinimumHeight((int) (56 * getResources().getDisplayMetrics().density));
+            row.setBackgroundResource(R.drawable.card);
+            android.widget.LinearLayout.LayoutParams lp =
+                    new android.widget.LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = dp8;
+            row.setLayoutParams(lp);
             row.setClickable(true);
             row.setFocusable(true);
             row.setOnClickListener(v -> {

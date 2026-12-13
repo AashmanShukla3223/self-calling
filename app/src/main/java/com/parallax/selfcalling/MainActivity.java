@@ -107,6 +107,15 @@ public class MainActivity extends Activity {
 
         b.txtWait.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+
+        b.qaIdentities.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, PresetsActivity.class)));
+        b.qaVoice.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, VoiceActivity.class)));
+        b.qaSchedule.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+        b.qaHistory.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, LogActivity.class)));
     }
 
     @Override
@@ -175,6 +184,12 @@ public class MainActivity extends Activity {
         boolean mic = TelecomHelper.hasMicPermission(this);
         b.rowMicIcon.setImageResource(mic ? R.drawable.ic_check_circle : R.drawable.ic_error_outline);
         b.rowMicSub.setText(mic ? R.string.status_mic_ok : R.string.status_mic_missing);
+
+        // Scheduling is always available (window-alarm fallback); the label
+        // distinguishes exact timing from the approximate fallback honestly.
+        boolean exact = CallScheduler.canScheduleExact(this);
+        b.rowSchedIcon.setImageResource(exact ? R.drawable.ic_check_circle : R.drawable.ic_error_outline);
+        b.rowSchedSub.setText(exact ? R.string.status_sched_exact : R.string.status_sched_window);
     }
 
     @Override

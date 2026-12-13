@@ -23,7 +23,13 @@
     <string name="status_mic_ok">Granted</string>
     <string name="status_mic_missing">Needed for self-listen</string>
 
-    <string name="action_call">Call Myself</string>
+    <string name="action_call">Start Self Call</string>
+    <string name="quick_actions_title">QUICK ACTIONS</string>
+    <string name="quick_identities">Identities</string>
+    <string name="quick_schedule">Schedule</string>
+    <string name="status_sched">Call scheduling</string>
+    <string name="status_sched_exact">Exact timing ready</string>
+    <string name="status_sched_window">Ready — approximate timing (exact alarms off)</string>
     <string name="action_incoming">Simulate incoming call</string>
     <string name="wait_home_now">Rings immediately — tap to change wait</string>
     <string name="wait_home">Rings %s — tap to change wait</string>

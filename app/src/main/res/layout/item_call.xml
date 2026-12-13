@@ -4,6 +4,7 @@
     android:layout_height="wrap_content"
     android:background="@color/bg"
     android:gravity="center_vertical"
+    android:minHeight="64dp"
     android:orientation="horizontal"
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
@@ -20,7 +21,8 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:layout_gravity="center"
-            android:src="@drawable/ic_call_made" />
+            android:src="@drawable/ic_call_made" 
+                android:contentDescription="@null" />
     </FrameLayout>
 
     <LinearLayout
@@ -33,8 +35,10 @@
         <TextView
             android:id="@+id/rowTitle"
             style="@style/RowTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/rowSub"

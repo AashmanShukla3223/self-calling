@@ -6,11 +6,10 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
-        android:background="@color/primary"
-        android:elevation="4dp"
         android:title="@string/app_name" />
 
     <ScrollView
@@ -23,38 +22,98 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingTop="28dp"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingEnd="@dimen/screen_padding"
+            android:paddingTop="@dimen/space_lg"
             android:paddingBottom="28dp">
 
-            <ImageView
-                android:id="@+id/logo"
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:contentDescription="@string/app_name"
-                android:src="@mipmap/ic_launcher" />
+            <!-- Compact header: logo + name + tagline (settings stays in the app bar). -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/logo"
+                    android:layout_width="@dimen/header_logo_size"
+                    android:layout_height="@dimen/header_logo_size"
+                    android:contentDescription="@string/app_name"
+                    android:src="@mipmap/ic_launcher" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_lg"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextScreenTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name" />
+
+                    <TextView
+                        style="@style/TextBodySecondary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/tagline" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Primary action: large green FAB-style call button. -->
+            <FrameLayout
+                android:id="@+id/btnCall"
+                android:layout_width="@dimen/fab_size"
+                android:layout_height="@dimen/fab_size"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/fab_circle"
+                android:clickable="true"
+                android:contentDescription="@string/action_call"
+                android:elevation="6dp"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackgroundBorderless">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_call" />
+            </FrameLayout>
 
             <TextView
+                style="@style/TextTitleMedium"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/app_name"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/action_call" />
 
             <TextView
+                android:id="@+id/txtPending"
+                style="@style/RowSub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_md"
+                android:background="@drawable/chip_bg"
+                android:clickable="true"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_timer"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="@string/tagline"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:minHeight="@dimen/min_touch_target"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:textColor="@color/accent"
+                android:visibility="gone" />
 
+            <!-- Active identity card. -->
             <LinearLayout
                 android:id="@+id/presetCard"
                 android:layout_width="match_parent"
@@ -62,11 +121,12 @@
                 android:layout_marginTop="20dp"
                 android:background="@drawable/card"
                 android:clickable="true"
-                android:elevation="4dp"
+                android:contentDescription="@string/preset_card_label"
+                android:elevation="2dp"
                 android:focusable="true"
                 android:foreground="?android:attr/selectableItemBackground"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     style="@style/SectionLabel"
@@ -74,41 +134,160 @@
                     android:layout_height="wrap_content"
                     android:text="@string/preset_card_label" />
 
-                <TextView
-                    android:id="@+id/presetName"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/settings_name_label"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="@dimen/space_md"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/presetNumber"
-                    style="@style/RowSub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" />
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/circle_soft"
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_person" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/preset_hint"
-                    android:textColor="@color/accent"
-                    android:textSize="12sp" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/presetName"
+                            style="@style/TextTitleMedium"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/settings_name_label" />
+
+                        <TextView
+                            android:id="@+id/presetNumber"
+                            style="@style/RowSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/preset_hint"
+                            android:textColor="@color/accent"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
             </LinearLayout>
 
+            <!-- Quick actions: the four most-used destinations. -->
+            <TextView
+                style="@style/SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/quick_actions_title" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/qaIdentities"
+                    style="@style/WidgetChip"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:drawablePadding="8dp"
+                    android:drawableStart="@drawable/ic_person"
+                    android:text="@string/quick_identities" />
+
+                <TextView
+                    android:id="@+id/qaVoice"
+                    style="@style/WidgetChip"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:drawablePadding="8dp"
+                    android:drawableStart="@drawable/ic_mic"
+                    android:text="@string/title_voice" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/qaSchedule"
+                    style="@style/WidgetChip"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:drawablePadding="8dp"
+                    android:drawableStart="@drawable/ic_timer"
+                    android:text="@string/quick_schedule" />
+
+                <TextView
+                    android:id="@+id/qaHistory"
+                    style="@style/WidgetChip"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:drawablePadding="8dp"
+                    android:drawableStart="@drawable/ic_history"
+                    android:text="@string/title_log" />
+            </LinearLayout>
+
+            <!-- Simulated incoming call (secondary action) + its wait setting. -->
+            <Button
+                android:id="@+id/btnIncoming"
+                style="@style/WidgetButtonOutline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/action_incoming" />
+
+            <TextView
+                android:id="@+id/txtWait"
+                style="@style/RowSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_sm"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/min_touch_target"
+                android:padding="8dp"
+                android:textColor="@color/accent" />
+
+            <!-- System readiness: only shown as ready when genuinely available. -->
             <LinearLayout
                 android:id="@+id/status_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/card"
-                android:elevation="4dp"
+                android:elevation="2dp"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/card_padding">
 
                 <TextView
                     style="@style/SectionLabel"
@@ -119,13 +298,14 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/space_md"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_person" />
 
                     <LinearLayout
@@ -152,19 +332,21 @@
                         android:id="@+id/rowAccountIcon"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_error_outline" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/space_md"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_key" />
 
                     <LinearLayout
@@ -191,6 +373,7 @@
                         android:id="@+id/rowCallIcon"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_error_outline" />
                 </LinearLayout>
 
@@ -198,13 +381,14 @@
                     android:id="@+id/rowAnswer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/space_md"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_call_received" />
 
                     <LinearLayout
@@ -231,19 +415,21 @@
                         android:id="@+id/rowAnswerIcon"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_error_outline" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/space_md"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_mic" />
 
                     <LinearLayout
@@ -270,92 +456,61 @@
                         android:id="@+id/rowMicIcon"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_error_outline" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowSched"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_timer" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/RowTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/status_sched" />
+
+                        <TextView
+                            android:id="@+id/rowSchedSub"
+                            style="@style/RowSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/rowSchedIcon"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_check_circle" />
                 </LinearLayout>
             </LinearLayout>
 
-            <FrameLayout
-                android:id="@+id/btnCall"
-                android:layout_width="104dp"
-                android:layout_height="104dp"
-                android:layout_marginTop="36dp"
-                android:background="@drawable/fab_circle"
-                android:clickable="true"
-                android:elevation="8dp"
-                android:focusable="true"
-                android:foreground="?android:attr/selectableItemBackgroundBorderless">
-
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/action_call"
-                    android:src="@drawable/ic_call" />
-            </FrameLayout>
-
             <TextView
+                style="@style/TextCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/action_call"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/btnIncoming"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:background="@drawable/btn_outline"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp"
-                android:text="@string/action_incoming"
-                android:textColor="@color/accent"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/txtWait"
-                style="@style/RowSub"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:padding="8dp"
-                android:textColor="@color/accent"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/txtPending"
-                style="@style/RowSub"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/btn_outline"
-                android:clickable="true"
-                android:drawablePadding="6dp"
-                android:drawableStart="@drawable/ic_timer"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
-                android:textColor="@color/accent"
-                android:textSize="13sp"
-                android:visibility="gone" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="28dp"
                 android:gravity="center"
-                android:text="@string/footer"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:text="@string/footer" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

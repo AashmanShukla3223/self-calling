@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -60,7 +61,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/sms_autoreply_enabled"
                     android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
+                    android:textSize="16sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -71,6 +73,7 @@
                     android:textSize="14sp" />
 
                 <EditText
+                style="@style/WidgetEditText"
                     android:id="@+id/edtReply"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -79,11 +82,12 @@
                     android:textColorHint="@color/text_secondary" />
 
                 <Button
+                style="@style/WidgetButtonPrimary"
                     android:id="@+id/btnSave"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="@string/sms_autoreply_saved" />
+                    android:text="@string/action_save" />
             </LinearLayout>
 
         </LinearLayout>

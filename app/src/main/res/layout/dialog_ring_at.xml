@@ -27,7 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/btn_outline"
+            android:background="@drawable/text_field_bg"
             android:hint="@string/incoming_seconds_hint"
             android:inputType="number"
             android:padding="10dp"
