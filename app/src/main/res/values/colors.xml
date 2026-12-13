@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Material 2015 x 2018 palette: dark navy foundation, selective green accent. -->
 <resources>
-    <color name="bg">#10141A</color>
-    <color name="primary">#171E28</color>
-    <color name="primary_dark">#0B0F14</color>
-    <color name="surface">#161C25</color>
-    <color name="surface_elev">#1D2530</color>
-    <color name="accent">#00E676</color>
-    <color name="accent_40">#6600E676</color>
-    <color name="text_primary">#ECEFF4</color>
-    <color name="text_secondary">#8B95A3</color>
-    <color name="divider">#222A35</color>
+    <color name="bg">#101923</color>
+    <color name="primary">#172330</color>
+    <color name="primary_dark">#0C141F</color>
+    <color name="surface">#172330</color>
+    <color name="surface_elev">#1B2836</color>
+    <color name="accent">#00DFA0</color>
+    <color name="accent_pressed">#00B982</color>
+    <color name="accent_40">#6600DFA0</color>
+    <color name="on_accent">#052E22</color>
+    <color name="text_primary">#EAF2F5</color>
+    <color name="text_secondary">#91A1AF</color>
+    <color name="divider">#293746</color>
+    <color name="error">#FF6B70</color>
+    <color name="warning">#FFC46B</color>
     <color name="control_highlight">#26FFFFFF</color>
+    <color name="ic_launcher_bg">#101923</color>
 </resources>
