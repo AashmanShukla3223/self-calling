@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -85,7 +86,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_c2"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioC5"
@@ -95,7 +97,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_c5"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioC10"
@@ -105,7 +108,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_c10"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
             </RadioGroup>
 
             <TextView
@@ -115,11 +119,17 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/timing_hint" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_autoend" />
 
             <RadioGroup
@@ -137,7 +147,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_e_off"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioE30"
@@ -147,7 +158,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_e30"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioE60"
@@ -157,7 +169,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_e60"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioE300"
@@ -167,7 +180,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_e300"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
             </RadioGroup>
 
             <TextView
@@ -177,11 +191,17 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/autoend_hint" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_autoanswer" />
 
             <RadioGroup
@@ -199,7 +219,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_off"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radio0"
@@ -209,7 +230,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_now"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radio3"
@@ -219,7 +241,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_3"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radio5"
@@ -229,7 +252,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_5"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radio10"
@@ -239,7 +263,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_10"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
             </RadioGroup>
 
             <TextView
@@ -249,11 +274,17 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/autoanswer_hint" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_incoming" />
 
             <TextView
@@ -274,7 +305,7 @@
                     android:id="@+id/radioWNow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w_now"
@@ -285,7 +316,7 @@
                     android:id="@+id/radioW1"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w1"
@@ -296,7 +327,7 @@
                     android:id="@+id/radioW2"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w2"
@@ -307,7 +338,7 @@
                     android:id="@+id/radioW3"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w3"
@@ -318,7 +349,7 @@
                     android:id="@+id/radioW5"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w5"
@@ -329,7 +360,7 @@
                     android:id="@+id/radioW10"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w10"
@@ -340,7 +371,7 @@
                     android:id="@+id/radioW30"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w30"
@@ -351,7 +382,7 @@
                     android:id="@+id/radioW60"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w60"
@@ -362,7 +393,7 @@
                     android:id="@+id/radioW300"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w300"
@@ -373,7 +404,7 @@
                     android:id="@+id/radioW900"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w900"
@@ -384,7 +415,7 @@
                     android:id="@+id/radioW1800"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w1800"
@@ -395,7 +426,7 @@
                     android:id="@+id/radioW3600"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w3600"
@@ -406,7 +437,7 @@
                     android:id="@+id/radioW7200"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w7200"
@@ -417,7 +448,7 @@
                     android:id="@+id/radioW10800"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w10800"
@@ -428,7 +459,7 @@
                     android:id="@+id/radioWCustom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/min_touch_target"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:text="@string/radio_w_custom"
@@ -448,7 +479,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/btn_outline"
+                android:background="@drawable/text_field_bg"
                 android:hint="@string/incoming_custom_seconds_hint"
                 android:inputType="number"
                 android:padding="10dp"
@@ -518,7 +549,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_r_never"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioR15"
@@ -528,7 +560,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_r15"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioR30"
@@ -538,7 +571,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_r30"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioR45"
@@ -548,7 +582,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_r45"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioR60"
@@ -558,7 +593,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/radio_r60"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
             </RadioGroup>
 
             <TextView
@@ -568,11 +604,17 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/ring_timeout_hint" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_audio" />
 
             <TextView
@@ -642,11 +684,17 @@
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_recording" />
 
             <Switch
@@ -679,11 +727,17 @@
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_branding" />
 
             <TextView
@@ -721,11 +775,17 @@
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/settings_account" />
 
             <TextView
@@ -749,11 +809,17 @@
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:id="@+id/settings_section_sms_label"
                 android:text="@string/settings_section_sms" />
 
@@ -792,11 +858,17 @@
                 android:textColor="@color/accent"
                 android:textSize="14sp" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="28dp"
+                android:background="@color/divider" />
+
             <TextView
                 style="@style/SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:id="@+id/settings_section_data_label"
                 android:text="@string/settings_section_data" />
 

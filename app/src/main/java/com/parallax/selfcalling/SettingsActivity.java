@@ -175,12 +175,26 @@ public class SettingsActivity extends Activity {
                 startActivity(new Intent(this, VoiceActivity.class)));
 
         // ---- call recording (auto-record answered calls) ----
-        b.switchCallRecording.setChecked(Prefs.callRecordingEnabled(this));
+        // The preference is only stored as ON once RECORD_AUDIO is actually
+        // granted; otherwise the switch would claim recording works when it
+        // cannot (CallRecorder re-checks the permission before starting).
+        b.switchCallRecording.setChecked(Prefs.callRecordingEnabled(this)
+                && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED);
         b.switchCallRecording.setOnCheckedChangeListener((v, on) -> {
-            Prefs.setCallRecordingEnabled(SettingsActivity.this, on);
-            if (on && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+            if (!on) {
+                Prefs.setCallRecordingEnabled(SettingsActivity.this, false);
+                return;
+            }
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Prefs.setCallRecordingEnabled(SettingsActivity.this, false);
+                b.switchCallRecording.setChecked(false);
+                Toast.makeText(SettingsActivity.this, R.string.perm_mic_needed,
+                        Toast.LENGTH_LONG).show();
                 requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 1002);
+            } else {
+                Prefs.setCallRecordingEnabled(SettingsActivity.this, true);
             }
         });
         b.btnCallRecordings.setOnClickListener(v ->
@@ -341,6 +355,15 @@ public class SettingsActivity extends Activity {
             b.accountStatus.setText(R.string.account_status_fail);
         }
 
+        // Recording switch must reflect reality: if RECORD_AUDIO was revoked
+        // while away, recording cannot run, so show (and store) it as off.
+        boolean micGranted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (Prefs.callRecordingEnabled(this) && !micGranted) {
+            Prefs.setCallRecordingEnabled(this, false);
+        }
+        b.switchCallRecording.setChecked(Prefs.callRecordingEnabled(this) && micGranted);
+
         // SMS auto-reply status
         boolean smsEnabled = Prefs.smsAutoReplyEnabled(this);
         String smsMsg = Prefs.smsAutoReplyMessage(this);
@@ -349,6 +372,28 @@ public class SettingsActivity extends Activity {
                         smsMsg.isEmpty() ? getString(R.string.settings_sms_no_message) : smsMsg)
                 : getString(R.string.settings_sms_status_off);
         b.smsAutoreplyStatus.setText(status);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != 1002) return;
+        boolean granted = grantResults.length > 0;
+        for (int r : grantResults) {
+            if (r != android.content.pm.PackageManager.PERMISSION_GRANTED) granted = false;
+        }
+        granted = granted && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (granted) {
+            Prefs.setCallRecordingEnabled(this, true);
+            b.switchCallRecording.setChecked(true);
+            Toast.makeText(this, R.string.perm_toast_granted, Toast.LENGTH_SHORT).show();
+        } else {
+            Prefs.setCallRecordingEnabled(this, false);
+            b.switchCallRecording.setChecked(false);
+            Toast.makeText(this, R.string.perm_mic_denied, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override

@@ -17,7 +17,11 @@ object CallLogStore {
                 c.getSharedPreferences("selfcall", Context.MODE_PRIVATE)
                     .getString(KEY, "[]"))
             for (i in 0 until arr.length()) {
-                out.add(CallEntry.fromJson(arr.getJSONObject(i)))
+                // Skip one malformed entry instead of discarding the whole log.
+                try {
+                    out.add(CallEntry.fromJson(arr.getJSONObject(i)))
+                } catch (_: Exception) {
+                }
             }
         } catch (_: Exception) {
         }

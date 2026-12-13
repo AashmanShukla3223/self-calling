@@ -14,6 +14,7 @@
         android:text="@string/branding_dialog_hint" />
 
     <EditText
+                style="@style/WidgetEditText"
         android:id="@+id/dlgBranding"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

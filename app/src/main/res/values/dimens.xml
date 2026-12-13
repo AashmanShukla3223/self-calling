@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared spacing/shape scale (Material 2018 density of spacing, 2015 structure). -->
+<resources>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+
+    <dimen name="screen_padding">20dp</dimen>
+    <dimen name="card_radius">12dp</dimen>
+    <dimen name="button_radius">10dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="card_margin_top">16dp</dimen>
+
+    <dimen name="min_touch_target">48dp</dimen>
+    <dimen name="button_min_height">52dp</dimen>
+    <dimen name="fab_size">96dp</dimen>
+    <dimen name="header_logo_size">64dp</dimen>
+</resources>

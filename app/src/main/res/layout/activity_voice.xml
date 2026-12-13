@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -33,11 +34,19 @@
                 android:layout_height="wrap_content"
                 android:text="@string/voice_source" />
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:background="@drawable/card"
+                android:elevation="2dp"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
+
             <RadioGroup
                 android:id="@+id/voiceGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:orientation="vertical">
 
                 <RadioButton
@@ -48,7 +57,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/voice_none"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioMic"
@@ -58,7 +68,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/voice_mic"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioFile"
@@ -68,7 +79,8 @@
                     android:paddingEnd="8dp"
                     android:text="@string/voice_file"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
                 <RadioButton
                     android:id="@+id/radioRadio"
@@ -78,8 +90,11 @@
                     android:paddingEnd="8dp"
                     android:text="@string/voice_radio"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
             </RadioGroup>
+
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/radioStationLabel"
@@ -165,7 +180,8 @@
                 android:paddingEnd="8dp"
                 android:text="@string/voice_video"
                 android:textColor="@color/text_primary"
-                android:textSize="15sp" />
+                android:textSize="15sp" 
+                    android:minHeight="@dimen/min_touch_target" />
 
             <TextView
                 style="@style/RowSub"

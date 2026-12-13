@@ -53,8 +53,12 @@
     <string name="preset_import_none">لا توجد إعدادات جديدة — تلك الأرقام موجودة بالفعل في القائمة</string>
     <string name="preset_import_contacts_denied">أذونات جهات اتصال مطلوبة للاستيراد</string>
     <plurals name="preset_imported">
+        <item quantity="zero">لم يتم استيراد أي إعداد مسبق</item>
         <item quantity="one">تم استيراد إعداد مسبق %1$d</item>
-        <item quantity="other">تم استيراد %1$d إعدادات مسبقة</item>
+        <item quantity="two">تم استيراد إعدادين مسبقين</item>
+        <item quantity="few">تم استيراد %1$d إعدادات مسبقة</item>
+        <item quantity="many">تم استيراد %1$d إعدادًا مسبقًا</item>
+        <item quantity="other">تم استيراد %1$d إعداد مسبق</item>
     </plurals>
 
     <string name="title_voice">الصوت في المكالمة</string>
@@ -315,19 +319,35 @@
     <string name="widget_tap_to_configure">انقر للتكوين</string>
     <string name="widget_tap_to_run">انقر للتشغيل</string>
     <plurals name="shortcut_steps_count">
+        <item quantity="zero">لا خطوات</item>
         <item quantity="one">%d خطوة</item>
-        <item quantity="other">%d خطوات</item>
+        <item quantity="two">خطوتان</item>
+        <item quantity="few">%d خطوات</item>
+        <item quantity="many">%d خطوة</item>
+        <item quantity="other">%d خطوة</item>
     </plurals>
     <plurals name="voice_files_chained">
+        <item quantity="zero">لم يتم ربط أي ملف</item>
         <item quantity="one">%d ملف متصل</item>
-        <item quantity="other">%d ملفات متصلة</item>
+        <item quantity="two">ملفان متصلان</item>
+        <item quantity="few">%d ملفات متصلة</item>
+        <item quantity="many">%d ملفًا متصلًا</item>
+        <item quantity="other">%d ملف متصل</item>
     </plurals>
     <plurals name="sms_messages_count">
+        <item quantity="zero">لا رسائل</item>
         <item quantity="one">%d رسالة</item>
-        <item quantity="other">%d رسائل</item>
+        <item quantity="two">رسالتان</item>
+        <item quantity="few">%d رسائل</item>
+        <item quantity="many">%d رسالة</item>
+        <item quantity="other">%d رسالة</item>
     </plurals>
     <plurals name="widget_steps_tap">
+        <item quantity="zero">لا خطوات · انقر للتشغيل</item>
         <item quantity="one">%d خطوة · انقر للتشغيل</item>
-        <item quantity="other">%d خطوات · انقر للتشغيل</item>
+        <item quantity="two">خطوتان · انقر للتشغيل</item>
+        <item quantity="few">%d خطوات · انقر للتشغيل</item>
+        <item quantity="many">%d خطوة · انقر للتشغيل</item>
+        <item quantity="other">%d خطوة · انقر للتشغيل</item>
     </plurals>
 </resources>

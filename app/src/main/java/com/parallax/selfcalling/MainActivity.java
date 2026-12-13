@@ -21,34 +21,33 @@ public class MainActivity extends Activity {
 
     private static final int REQ_CALL = 1;
 
-    /** CALL_PHONE, ANSWER_PHONE_CALLS (+READ_PHONE_NUMBERS on Android 11+, needed to query the telecom account). */
+    private static final int ACTION_NONE = 0;
+    private static final int ACTION_CALL = 1;
+    private static final int ACTION_INCOMING = 2;
+
+    /** Action waiting on a permission result, resumed once when permission arrives. */
+    private int pendingAction = ACTION_NONE;
+
+    /**
+     * Only the permissions the tapped call action actually needs — SMS permissions are
+     * requested from the SMS screens, not bundled into placing a call.
+     * CALL_PHONE + ANSWER_PHONE_CALLS (26+); READ_PHONE_NUMBERS (30+) is needed to
+     * query our own Telecom account; PROCESS_OUTGOING_CALLS (&lt;29) guards the
+     * DialedCallReceiver broadcast, which is only sent before Android 10.
+     */
     private static String[] callPerms() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            return new String[]{
-                    Manifest.permission.CALL_PHONE,
-                    Manifest.permission.ANSWER_PHONE_CALLS,
-                    Manifest.permission.READ_PHONE_NUMBERS,
-                    Manifest.permission.RECEIVE_SMS,
-                    Manifest.permission.SEND_SMS
-            };
-        } else if (Build.VERSION.SDK_INT >= 26) {
-            return new String[]{
-                    Manifest.permission.CALL_PHONE,
-                    Manifest.permission.ANSWER_PHONE_CALLS,
-                    Manifest.permission.PROCESS_OUTGOING_CALLS,
-                    Manifest.permission.RECEIVE_SMS,
-                    Manifest.permission.SEND_SMS
-            };
-        } else {
-            // PROCESS_OUTGOING_CALLS lets DialedCallReceiver catch numbers dialed in the
-            // phone app; the broadcast it guards is only sent before Android 10.
-            return new String[]{
-                    Manifest.permission.CALL_PHONE,
-                    Manifest.permission.PROCESS_OUTGOING_CALLS,
-                    Manifest.permission.RECEIVE_SMS,
-                    Manifest.permission.SEND_SMS
-            };
+        java.util.List<String> perms = new java.util.ArrayList<>();
+        perms.add(Manifest.permission.CALL_PHONE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            perms.add(Manifest.permission.ANSWER_PHONE_CALLS);
         }
+        if (Build.VERSION.SDK_INT >= 30) {
+            perms.add(Manifest.permission.READ_PHONE_NUMBERS);
+        }
+        if (Build.VERSION.SDK_INT < 29) {
+            perms.add(Manifest.permission.PROCESS_OUTGOING_CALLS);
+        }
+        return perms.toArray(new String[0]);
     }
 
     /** Adds CAMERA for video identities, whose local preview the dialer renders in-call. */
@@ -87,40 +86,15 @@ public class MainActivity extends Activity {
         EdgeToEdge.apply(this);
         setActionBar(b.toolbar);
 
+        if (savedInstanceState != null) {
+            pendingAction = savedInstanceState.getInt("pending_action", ACTION_NONE);
+        }
+
         TelecomHelper.ensureRegistered(this);
 
-        b.btnCall.setOnClickListener(v -> {
-            if (!readyForActivePreset()) {
-                requestPermissions(callPermsForActivePreset(), REQ_CALL);
-            } else if (!TelecomHelper.accountUsable(this)) {
-                Toast.makeText(this, R.string.account_status_legacy, Toast.LENGTH_LONG).show();
-                TelecomHelper.openCallingAccounts(this);
-            } else {
-                TelecomHelper.connectSelfCall(this);
-            }
-        });
+        b.btnCall.setOnClickListener(v -> requestCallPermissionsOrRun(ACTION_CALL));
 
-        b.btnIncoming.setOnClickListener(v -> {
-            if (!readyForActivePreset()) {
-                requestPermissions(callPermsForActivePreset(), REQ_CALL);
-            } else if (!TelecomHelper.accountUsable(this)) {
-                Toast.makeText(this, R.string.account_status_legacy, Toast.LENGTH_LONG).show();
-                TelecomHelper.openCallingAccounts(this);
-            } else {
-                int wait = Prefs.incomingDelaySec(this);
-                if (wait <= 0) {
-                    TelecomHelper.simulateIncoming(this);
-                    Toast.makeText(this, R.string.toast_scheduled_now, Toast.LENGTH_SHORT).show();
-                } else {
-                    CallScheduler.fireIncoming(this, wait);
-                    long at = CallScheduler.pendingAt(this);
-                    Toast.makeText(this, getString(R.string.toast_scheduled,
-                            CallScheduler.fmtLeft(at - System.currentTimeMillis())),
-                            Toast.LENGTH_LONG).show();
-                }
-                refreshPending();
-            }
-        });
+        b.btnIncoming.setOnClickListener(v -> requestCallPermissionsOrRun(ACTION_INCOMING));
 
         b.txtPending.setOnClickListener(v -> {
             CallScheduler.cancel(this);
@@ -133,6 +107,15 @@ public class MainActivity extends Activity {
 
         b.txtWait.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+
+        b.qaIdentities.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, PresetsActivity.class)));
+        b.qaVoice.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, VoiceActivity.class)));
+        b.qaSchedule.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+        b.qaHistory.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, LogActivity.class)));
     }
 
     @Override
@@ -201,6 +184,12 @@ public class MainActivity extends Activity {
         boolean mic = TelecomHelper.hasMicPermission(this);
         b.rowMicIcon.setImageResource(mic ? R.drawable.ic_check_circle : R.drawable.ic_error_outline);
         b.rowMicSub.setText(mic ? R.string.status_mic_ok : R.string.status_mic_missing);
+
+        // Scheduling is always available (window-alarm fallback); the label
+        // distinguishes exact timing from the approximate fallback honestly.
+        boolean exact = CallScheduler.canScheduleExact(this);
+        b.rowSchedIcon.setImageResource(exact ? R.drawable.ic_check_circle : R.drawable.ic_error_outline);
+        b.rowSchedSub.setText(exact ? R.string.status_sched_exact : R.string.status_sched_window);
     }
 
     @Override
@@ -232,11 +221,100 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("pending_action", pendingAction);
+    }
+
+    /**
+     * Runs {@code action} now if every permission it needs is granted; otherwise
+     * requests only the missing ones and resumes the action on approval.
+     */
+    private void requestCallPermissionsOrRun(int action) {
+        if (readyForActivePreset()) {
+            runAction(action);
+            return;
+        }
+        pendingAction = action;
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (String p : callPermsForActivePreset()) {
+            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(p);
+            }
+        }
+        if (missing.isEmpty()) {
+            // Permissions look granted but readiness failed (e.g. account state);
+            // fall through to the action, which reports the real problem.
+            pendingAction = ACTION_NONE;
+            runAction(action);
+            return;
+        }
+        Toast.makeText(this, R.string.perm_needed_call, Toast.LENGTH_LONG).show();
+        requestPermissions(missing.toArray(new String[0]), REQ_CALL);
+    }
+
+    private void runAction(int action) {
+        if (!TelecomHelper.accountUsable(this)) {
+            Toast.makeText(this, R.string.account_status_legacy, Toast.LENGTH_LONG).show();
+            TelecomHelper.openCallingAccounts(this);
+            return;
+        }
+        if (action == ACTION_CALL) {
+            TelecomHelper.connectSelfCall(this);
+        } else if (action == ACTION_INCOMING) {
+            int wait = Prefs.incomingDelaySec(this);
+            if (wait <= 0) {
+                TelecomHelper.simulateIncoming(this);
+                Toast.makeText(this, R.string.toast_scheduled_now, Toast.LENGTH_SHORT).show();
+            } else {
+                CallScheduler.fireIncoming(this, wait);
+                long at = CallScheduler.pendingAt(this);
+                Toast.makeText(this, getString(R.string.toast_scheduled,
+                        CallScheduler.fmtLeft(at - System.currentTimeMillis())),
+                        Toast.LENGTH_LONG).show();
+            }
+            refreshPending();
+        }
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        if (requestCode == REQ_CALL) {
-            refreshStatus();
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, R.string.perm_granted, Toast.LENGTH_SHORT).show();
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_CALL) return;
+        refreshStatus();
+        int action = pendingAction;
+        pendingAction = ACTION_NONE;
+        // Verify every requested permission, then re-check readiness from scratch —
+        // checking only grantResults[0] claimed success when later ones were denied.
+        boolean allGranted = grantResults.length > 0;
+        boolean permanentlyDenied = false;
+        for (int i = 0; i < grantResults.length; i++) {
+            if (grantResults[i] != PackageManager.PERMISSION_GRANTED) {
+                allGranted = false;
+                if (i < permissions.length
+                        && !shouldShowRequestPermissionRationale(permissions[i])) {
+                    permanentlyDenied = true;
+                }
+            }
+        }
+        if (allGranted && readyForActivePreset()) {
+            Toast.makeText(this, R.string.perm_granted, Toast.LENGTH_SHORT).show();
+            if (action != ACTION_NONE) {
+                runAction(action);
+            }
+        } else {
+            Toast.makeText(this, R.string.perm_denied_call, Toast.LENGTH_LONG).show();
+            if (permanentlyDenied) {
+                new android.app.AlertDialog.Builder(this)
+                        .setMessage(R.string.perm_permanently_denied)
+                        .setPositiveButton(R.string.perms_open_settings, (d, w) -> {
+                            Intent i = new Intent(
+                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                            i.setData(android.net.Uri.parse("package:" + getPackageName()));
+                            startActivity(i);
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
             }
         }
     }

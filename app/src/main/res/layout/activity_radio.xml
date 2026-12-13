@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <android.widget.Toolbar
+        style="@style/WidgetAppToolbar"
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
@@ -64,11 +65,11 @@
                         android:id="@+id/btnPlayPause"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/btn_outline"
+                        android:background="@drawable/btn_primary"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
                         android:text="@string/radio_pause"
-                        android:textColor="@color/accent"
+                        android:textColor="@color/on_accent"
                         android:textSize="14sp" />
 
                     <Button

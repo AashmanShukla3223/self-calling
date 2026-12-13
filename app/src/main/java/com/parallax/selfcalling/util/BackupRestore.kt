@@ -33,26 +33,66 @@ object BackupRestore {
         return out.toString()
     }
 
-    /** Import from a JSON string, replacing current data. */
+    /**
+     * Import from a JSON string, replacing current data. The whole backup is
+     * validated BEFORE anything is written: a malformed, truncated, or
+     * newer-version file is rejected untouched rather than overwriting valid
+     * presets/sets with unparseable data. Returns true only if applied.
+     */
     @JvmStatic
     fun importData(c: Context, json: String): Boolean {
         try {
             val o = JSONObject(json)
+            if (o.optInt("version", 1) > 1) return false // future format: refuse
+
+            var presetsJson: String? = null
+            var presetsCount = -1
             if (o.has("presets")) {
-                sp(c).edit().putString(KEY_PRESETS, o.getString("presets")).apply()
+                val arr = o.getJSONArray("presets")
+                for (i in 0 until arr.length()) {
+                    val p = arr.getJSONObject(i)
+                    val name = p.optString("name", "").trim()
+                    val number = p.optString("number", "").replace(Regex("[^0-9+*#]"), "")
+                    if (name.isEmpty() || number.none { it.isDigit() }) return false
+                }
+                presetsJson = arr.toString()
+                presetsCount = arr.length()
             }
+            var setsJson: String? = null
             if (o.has("shortcut_sets")) {
-                sp(c).edit().putString(KEY_SETS, o.getString("shortcut_sets")).apply()
+                val arr = o.getJSONArray("shortcut_sets")
+                for (i in 0 until arr.length()) {
+                    val s = arr.getJSONObject(i) // throws if not an object
+                    if (!s.has("id") || s.optString("name", "").isBlank()) return false
+                }
+                setsJson = arr.toString()
             }
-            if (o.has("active_preset")) {
-                sp(c).edit().putInt(KEY_ACTIVE_INDEX, o.getInt("active_preset")).apply()
-            }
+            var stationsJson: String? = null
             if (o.has(KEY_RADIO_STATIONS)) {
-                sp(c).edit().putString(KEY_RADIO_STATIONS, o.getString(KEY_RADIO_STATIONS)).apply()
+                val arr = o.getJSONArray(KEY_RADIO_STATIONS)
+                for (i in 0 until arr.length()) arr.getJSONObject(i)
+                stationsJson = arr.toString()
             }
+            var radioActive: String? = null
             if (o.has(KEY_RADIO_ACTIVE)) {
-                sp(c).edit().putString(KEY_RADIO_ACTIVE, o.getString(KEY_RADIO_ACTIVE)).apply()
+                radioActive = o.getString(KEY_RADIO_ACTIVE)
             }
+            var activePreset: Int? = null
+            if (o.has("active_preset")) {
+                val idx = o.getInt("active_preset")
+                // Clamp to the imported list (or 0) so a stale index can never
+                // point past the end after a restore.
+                activePreset = if (presetsCount > 0) idx.coerceIn(0, presetsCount - 1) else 0
+            }
+
+            // Everything validated: apply in one edit.
+            val e = sp(c).edit()
+            if (presetsJson != null) e.putString(KEY_PRESETS, presetsJson)
+            if (setsJson != null) e.putString(KEY_SETS, setsJson)
+            if (stationsJson != null) e.putString(KEY_RADIO_STATIONS, stationsJson)
+            if (radioActive != null) e.putString(KEY_RADIO_ACTIVE, radioActive)
+            if (activePreset != null) e.putInt(KEY_ACTIVE_INDEX, activePreset)
+            e.apply()
             return true
         } catch (_: Exception) {
             return false

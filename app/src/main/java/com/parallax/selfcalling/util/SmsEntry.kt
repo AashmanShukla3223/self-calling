@@ -6,7 +6,8 @@ class SmsEntry @JvmOverloads constructor(
     @JvmField val direction: String = "in",   // "in" or "out"
     @JvmField val number: String = "",
     @JvmField val message: String = "",
-    @JvmField val status: String = "sent"     // "sent", "failed", "received"
+    @JvmField val status: String = "sent",    // "pending", "sent", "failed", "delivered", "delivery failed", "received"
+    @JvmField val id: String = ""             // correlates sent/delivery callbacks; "" for legacy entries
 ) {
     fun toJson(): org.json.JSONObject {
         val o = org.json.JSONObject()
@@ -15,6 +16,7 @@ class SmsEntry @JvmOverloads constructor(
         o.put("number", number)
         o.put("message", message)
         o.put("status", status)
+        if (id.isNotEmpty()) o.put("id", id)
         return o
     }
 
@@ -26,7 +28,8 @@ class SmsEntry @JvmOverloads constructor(
                 o.optString("direction", "in"),
                 o.optString("number", ""),
                 o.optString("message", ""),
-                o.optString("status", "sent")
+                o.optString("status", "sent"),
+                o.optString("id", "")
             )
         }
     }

@@ -219,18 +219,29 @@ object TelecomHelper {
      * already been cancelled by DialedCallReceiver; sip: plus the explicit handle keeps the
      * re-placed call here.
      */
+    /**
+     * @return true only if Telecom accepted the re-placed call. Callers that already
+     * aborted the dialer's original call (DialedCallReceiver) must check this and
+     * leave the original result data untouched on failure.
+     */
     @JvmStatic
-    fun connectDialedCall(c: Context, number: String?) {
-        val tm = c.getSystemService(TelecomManager::class.java) ?: return
+    fun connectDialedCall(c: Context, number: String?): Boolean {
+        val tm = c.getSystemService(TelecomManager::class.java) ?: return false
         ensureRegistered(c)
         enableSipForCall(c)
         val extras = Bundle()
         extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle(c))
-        try {
+        return try {
             tm.placeCall(dialedCallUri(number), extras)
+            true
         } catch (e: SecurityException) {
             android.util.Log.w("SelfCall", "connectDialedCall: ${e.message}")
             restoreTelOnly(c)
+            false
+        } catch (e: Exception) {
+            android.util.Log.w("SelfCall", "connectDialedCall: ${e.message}")
+            restoreTelOnly(c)
+            false
         }
     }
 

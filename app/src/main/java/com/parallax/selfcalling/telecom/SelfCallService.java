@@ -77,6 +77,7 @@ public class SelfCallService extends ConnectionService {
     }
 
     private static void failMerge(Connection a, Connection b) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return; // no merge-failure signal before API 30
         if (a != null) a.notifyConferenceMergeFailed();
         if (b != null) b.notifyConferenceMergeFailed();
     }

@@ -26,7 +26,12 @@ Grab the latest signed APK from
 ## First run
 
 1. Launch the app once so it registers its Telecom account.
-2. Grant the call, SMS, and microphone permissions it asks for.
+2. Permissions are requested only when you use the feature that needs them:
+   phone permissions when you tap **Place call** / **Simulate incoming**,
+   microphone for live-mic voice or recording, SMS only for SMS auto-reply.
+   Exact alarms are special app access: for long delayed rings the app sends
+   you to the system exact-alarm settings; if you decline, long waits fall
+   back to inexact alarms and may ring up to ~15 s late.
 3. **Android 6–7 only:** enable the calling account under
    Settings → Calling accounts → Self Calling. Or via adb, after launching once:
 
@@ -42,7 +47,12 @@ Grab the latest signed APK from
 ## Worth testing
 
 - Outgoing self-call renders in the native dialer and call log.
-- Delayed incoming calls survive the app being killed or the phone rebooting.
+- Delayed incoming calls survive the app being killed or the phone rebooting
+  (future scheduled rings are restored on boot; a ring time that passed while
+  the phone was off is dropped, not rung late). Numbers dialed in the phone
+  app are never intercepted if they are emergency numbers — the platform
+  emergency check decides, and the dialer's call is left alone whenever that
+  check cannot be completed.
 - Shortcut sets (mixed call / SMS / outgoing steps) and home-screen widgets.
 - SMS auto-reply with per-contact messages and keyword triggers.
 - Video identities on Google/AOSP dialers. Samsung's InCallUI never queries the
@@ -53,6 +63,12 @@ with your device model, Android version, dialer app, and steps to reproduce.
 
 ## Known limitations
 
+- SMS auto-reply log entries start as "pending" and change to "sent"/"failed"
+  and then "delivered"/"delivery failed" from SmsManager callbacks; a carrier
+  that never sends delivery reports leaves entries at "sent".
+- Dialing a number in the phone app is only re-routed through this app on
+  Android versions that still send the outgoing-call broadcast (before
+  Android 10); on newer versions that broadcast is not delivered.
 - OEM dialer behavior varies; older Samsung and MIUI dialers are the most quirky.
 - Calls never leave the device — nothing is routed through a SIM or network.
 - Sideload only for now: F-Droid submission is pending review; not on Google Play.

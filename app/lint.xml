@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+      Translations are partial and community-maintained: every locale may lag behind
+      the English strings, and Android falls back to English for anything missing.
+      Missing translations are therefore reported as warnings, not build errors.
+      Real defects (API misuse, permissions, invalid formats, ...) still fail lint.
+    -->
+    <issue id="MissingTranslation" severity="warning" />
+</lint>

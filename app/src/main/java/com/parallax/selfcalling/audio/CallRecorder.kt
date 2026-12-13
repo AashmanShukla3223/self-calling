@@ -78,17 +78,30 @@ object CallRecorder {
      */
     @Synchronized
     @JvmStatic
-    fun startIfEnabled(ctx: Context, label: String?) {
-        if (recording) return
-        if (!com.parallax.selfcalling.util.Prefs.callRecordingEnabled(ctx)) return
-        if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED) return
-        start(ctx, label)
+    fun startIfEnabled(ctx: Context, label: String?): Boolean {
+        if (recording) return true
+        if (!com.parallax.selfcalling.util.Prefs.callRecordingEnabled(ctx)) return false
+        return start(ctx, label)
     }
 
+    /**
+     * Starts recording. Returns false (recording nothing) when the microphone
+     * permission is missing/revoked or the device has no microphone — callers
+     * must not report recording as active in that case.
+     */
     @Synchronized
-    fun start(ctx: Context, label: String?) {
-        if (recording) return
+    fun start(ctx: Context, label: String?): Boolean {
+        if (recording) return true
+        if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            android.util.Log.w("CallRecorder", "RECORD_AUDIO not granted; not recording")
+            return false
+        }
+        if (!ctx.packageManager.hasSystemFeature(
+                android.content.pm.PackageManager.FEATURE_MICROPHONE)) {
+            android.util.Log.w("CallRecorder", "No microphone feature; not recording")
+            return false
+        }
         try {
             val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val slug = (label ?: "")
@@ -109,10 +122,14 @@ object CallRecorder {
             paused = false
             recording = true
             worker = Thread({ mixLoop() }, "selfcall-recorder").also { it.start() }
-        } catch (_: Exception) {
+            return true
+        } catch (e: Exception) {
+            android.util.Log.w("CallRecorder", "Failed to start recording: ${e.message}")
             cleanupStream()
+            currentFile?.delete()
             currentFile = null
             recording = false
+            return false
         }
     }
 
