@@ -25,10 +25,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Install required SDK packages
+      - name: Install required SDK packages (only if missing)
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+          # The build image ships android-37/build-tools 36; only fall back to
+          # sdkmanager (preview channel for the future API level) if absent.
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+            sdkmanager --channel=3 "platforms;android-37" || true
+          fi
+          if [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+            sdkmanager "build-tools;36.0.0" || true
+          fi
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Unit tests (all flavors)
         run: |
