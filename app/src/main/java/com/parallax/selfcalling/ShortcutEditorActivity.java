@@ -293,8 +293,8 @@ public class ShortcutEditorActivity extends Activity {
     }
 
     private void pinShortcut() {
-        if (Build.VERSION.SDK_INT < 25) {
-            Toast.makeText(this, "Pinning requires Android 7.1+", Toast.LENGTH_SHORT).show();
+        if (Build.VERSION.SDK_INT < 26) {
+            Toast.makeText(this, "Pinning requires Android 8.0+", Toast.LENGTH_SHORT).show();
             return;
         }
         android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
