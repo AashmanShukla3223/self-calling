@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paper lifts toward the finger while pressed, then settles back. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <objectAnimator
+            android:duration="120"
+            android:interpolator="@android:anim/decelerate_interpolator"
+            android:propertyName="translationZ"
+            android:valueTo="3dp"
+            android:valueType="floatType" />
+    </item>
+    <item>
+        <objectAnimator
+            android:duration="260"
+            android:interpolator="@android:anim/overshoot_interpolator"
+            android:propertyName="translationZ"
+            android:valueTo="0dp"
+            android:valueType="floatType" />
+    </item>
+</selector>

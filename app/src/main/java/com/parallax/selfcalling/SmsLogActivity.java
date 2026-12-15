@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivitySmsLogBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.SmsEntry;
 import com.parallax.selfcalling.util.SmsLogStore;
 
@@ -32,6 +33,7 @@ public class SmsLogActivity extends Activity {
         b = ActivitySmsLogBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 

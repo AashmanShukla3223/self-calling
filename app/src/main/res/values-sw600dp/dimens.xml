@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablets: same density-independent scale, more breathing room. -->
+<resources>
+    <dimen name="screen_padding">32dp</dimen>
+    <dimen name="card_padding">20dp</dimen>
+    <dimen name="card_margin_top">20dp</dimen>
+    <dimen name="fab_size">112dp</dimen>
+    <dimen name="header_logo_size">72dp</dimen>
+</resources>

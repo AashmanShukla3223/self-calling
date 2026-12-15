@@ -173,6 +173,7 @@
         <item quantity="other">%1$d incoming calls scheduled (next in %2$s)</item>
     </plurals>
     <string name="toast_canceled">Scheduled call canceled</string>
+    <string name="action_cancel">Cancel</string>
     <string name="shortcut_step_call">Simulated incoming call</string>
     <string name="shortcut_step_message">Send SMS message</string>
     <string name="shortcut_step_type_call">Call</string>

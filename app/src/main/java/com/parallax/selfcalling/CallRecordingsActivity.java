@@ -15,6 +15,7 @@ import com.parallax.selfcalling.databinding.ActivityCallRecordingsBinding;
 import com.parallax.selfcalling.databinding.ItemCallBinding;
 import com.parallax.selfcalling.util.CallEntry;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -87,6 +88,7 @@ public class CallRecordingsActivity extends Activity {
         b = ActivityCallRecordingsBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) {
             getActionBar().setDisplayHomeAsUpEnabled(true);

@@ -12,6 +12,7 @@ import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivityMainBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.CallScheduler;
 import com.parallax.selfcalling.telecom.TelecomHelper;
 import com.parallax.selfcalling.util.Prefs;
@@ -84,6 +85,7 @@ public class MainActivity extends Activity {
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
 
         if (savedInstanceState != null) {
@@ -116,6 +118,15 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
         b.qaHistory.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, LogActivity.class)));
+
+        // The hero FAB and identity card are not Buttons, so wire their press
+        // feedback explicitly; the entrance pop only plays on a fresh launch.
+        Motion.bounceOnTouch(b.btnCall);
+        Motion.bounceOnTouch(b.presetCard);
+        if (savedInstanceState == null) {
+            Motion.popIn(b.btnCall);
+            Motion.popIn(b.presetCard, 70L);
+        }
     }
 
     @Override
@@ -145,14 +156,16 @@ public class MainActivity extends Activity {
         int count = CallScheduler.pendingCount(this);
         long at = CallScheduler.pendingAt(this);
         long now = System.currentTimeMillis();
-        if (count > 0 && at > now) {
+        if (count > 0) {
             String label = count > 1
                     ? getResources().getQuantityString(
                             R.plurals.pending_chip_many, count, count)
                     : getString(R.string.pending_chip,
                             CallScheduler.fmtLeft(at - now));
+            boolean wasVisible = b.txtPending.getVisibility() == android.view.View.VISIBLE;
             b.txtPending.setVisibility(android.view.View.VISIBLE);
             b.txtPending.setText(label);
+            if (!wasVisible) Motion.popIn(b.txtPending);
         } else {
             b.txtPending.setVisibility(android.view.View.GONE);
         }
@@ -268,11 +281,13 @@ public class MainActivity extends Activity {
                 TelecomHelper.simulateIncoming(this);
                 Toast.makeText(this, R.string.toast_scheduled_now, Toast.LENGTH_SHORT).show();
             } else {
-                CallScheduler.fireIncoming(this, wait);
-                long at = CallScheduler.pendingAt(this);
+                // Schedule at an explicit time so the toast describes THIS call,
+                // not the earliest of several pending ones.
+                long now = System.currentTimeMillis();
+                long at = now + wait * 1000L;
+                CallScheduler.fireIncomingAt(this, at);
                 Toast.makeText(this, getString(R.string.toast_scheduled,
-                        CallScheduler.fmtLeft(at - System.currentTimeMillis())),
-                        Toast.LENGTH_LONG).show();
+                        CallScheduler.fmtLeft(at - now)), Toast.LENGTH_LONG).show();
             }
             refreshPending();
         }

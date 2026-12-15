@@ -3,13 +3,16 @@ package com.parallax.selfcalling.telecom
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import com.parallax.selfcalling.MainActivity
 import com.parallax.selfcalling.R
 import com.parallax.selfcalling.util.CallScheduler
 import com.parallax.selfcalling.util.Prefs
@@ -24,7 +27,6 @@ class FgsIncomingService : Service() {
 
     private val h = Handler(Looper.getMainLooper())
     private val entries = mutableListOf<FireEntry>()
-    private var foregroundStarted = false
 
     data class FireEntry(val id: Int, val fireAt: Long, val runnable: Runnable)
 
@@ -128,48 +130,53 @@ class FgsIncomingService : Service() {
             } catch (_: Exception) {
             }
         }
-        val n: Notification = if (Build.VERSION.SDK_INT >= 26) {
+
+        val open = PendingIntent.getActivity(this, 0,
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val cancel = PendingIntent.getBroadcast(this, 0,
+            Intent(this, CallAlarmReceiver::class.java)
+                .setAction(CallAlarmReceiver.ACTION_CANCEL_PENDING),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        val builder: Notification.Builder = if (Build.VERSION.SDK_INT >= 26) {
             Notification.Builder(this, "selfcall_pending")
-                .setContentTitle(title)
-                .setContentText(text)
-                .setSmallIcon(R.drawable.ic_timer)
-                .setWhen(earliest.fireAt)
-                .setUsesChronometer(true)
                 .setChronometerCountDown(true)
-                .setOngoing(true)
-                .build()
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setSmallIcon(R.drawable.ic_timer)
-                .setWhen(earliest.fireAt)
-                .setUsesChronometer(true)
-                .setOngoing(true)
-                .build()
         }
-        if (!foregroundStarted) {
-            // Always PHONE_CALL, never SHORT_SERVICE: a short service is killed
-            // after 3 minutes on Android 14+, and a countdown may wait 3 minutes
-            // per entry (or longer with several entries). PHONE_CALL has no such
-            // timeout and this app holds MANAGE_OWN_CALLS + FOREGROUND_SERVICE_PHONE_CALL.
-            try {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    startForeground(2001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL)
-                } else {
-                    startForeground(2001, n)
-                }
-                foregroundStarted = true
-            } catch (e: Exception) {
-                // Never crash the app because a background FGS start was refused;
-                // the AlarmManager backstop still rings the scheduled call.
-                android.util.Log.w("SelfCall", "pending-call notification failed: ${e.message}")
-                stopSelf()
+        builder.setContentTitle(title)
+            .setContentText(text)
+            .setSmallIcon(R.drawable.ic_timer)
+            .setWhen(earliest.fireAt)
+            .setUsesChronometer(true)
+            .setOngoing(true)
+            .setContentIntent(open)
+            .addAction(Notification.Action.Builder(
+                Icon.createWithResource(this, R.drawable.ic_clear),
+                getString(R.string.action_cancel), cancel).build())
+        val n: Notification = builder.build()
+        // Called for every startForegroundService() delivery, not just the first:
+        // the system expects a startForeground() for each one while the service
+        // is alive. Repeating it with the same id simply refreshes the notification.
+        //
+        // Always PHONE_CALL, never SHORT_SERVICE: a short service is killed after
+        // 3 minutes on Android 14+, and a countdown may wait 3 minutes per entry
+        // (or longer with several entries). PHONE_CALL has no such timeout and
+        // this app holds MANAGE_OWN_CALLS + FOREGROUND_SERVICE_PHONE_CALL.
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(2001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL)
+            } else {
+                startForeground(2001, n)
             }
-        } else {
-            val nm = getSystemService(NotificationManager::class.java)
-            nm?.notify(2001, n)
+        } catch (e: Exception) {
+            // Never crash the app because a background FGS start was refused;
+            // the AlarmManager backstop still rings the scheduled call.
+            android.util.Log.w("SelfCall", "pending-call notification failed: ${e.message}")
+            stopSelf()
         }
     }
 

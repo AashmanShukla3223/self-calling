@@ -11,6 +11,11 @@ import com.parallax.selfcalling.util.Preset
 class CallAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(c: Context, i: Intent) {
+        // Notification action: drop every pending call and their countdowns.
+        if (i.action == ACTION_CANCEL_PENDING) {
+            CallScheduler.cancel(c)
+            return
+        }
         val id = i.getIntExtra("id", -1)
         val snapshot = i.getStringExtra(FgsIncomingService.EXTRA_PRESET_SNAPSHOT)
         val ringTimeout = i.getIntExtra("ring_timeout", -1)
@@ -45,5 +50,10 @@ class CallAlarmReceiver : BroadcastReceiver() {
                 android.util.Log.w("SelfCall", "receiver direct ring failed: ${e2.message}")
             }
         }
+    }
+
+    companion object {
+        /** Sent by the pending-call notification's Cancel action. */
+        const val ACTION_CANCEL_PENDING = "com.parallax.selfcalling.CANCEL_PENDING"
     }
 }

@@ -12,6 +12,7 @@ import com.parallax.selfcalling.audio.RadioShowPlayer;
 import com.parallax.selfcalling.databinding.ActivityRadioBinding;
 import com.parallax.selfcalling.databinding.ItemRadioStationBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.RadioStation;
 import com.parallax.selfcalling.util.RadioStore;
 
@@ -28,6 +29,7 @@ public class RadioActivity extends Activity {
         b = ActivityRadioBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 

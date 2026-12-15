@@ -16,6 +16,7 @@ import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivityPermissionCenterBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.Prefs;
 
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ public class PermissionCenterActivity extends Activity {
         b = ActivityPermissionCenterBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 

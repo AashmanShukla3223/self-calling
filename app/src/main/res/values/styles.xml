@@ -13,6 +13,21 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:alertDialogTheme">@style/AppDialog</item>
         <item name="android:toolbarStyle">@style/WidgetAppToolbar</item>
+        <item name="android:windowAnimationStyle">@style/AppWindowAnimation</item>
+    </style>
+
+    <!-- Sheets of paper sliding over each other; the system skips these when
+         animations are turned off in the accessibility/developer settings. -->
+    <style name="AppWindowAnimation">
+        <item name="android:activityOpenEnterAnimation">@anim/paper_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/paper_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/paper_back_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/paper_back_out</item>
+    </style>
+
+    <style name="AppDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/dialog_out</item>
     </style>
 
     <!-- 2015 app bar structure with 2018 type/colors. -->
@@ -27,6 +42,7 @@
     <style name="WidgetCard">
         <item name="android:background">@drawable/card</item>
         <item name="android:elevation">2dp</item>
+        <item name="android:stateListAnimator">@animator/press_lift</item>
         <item name="android:padding">@dimen/card_padding</item>
     </style>
 
@@ -36,7 +52,7 @@
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:minHeight">@dimen/button_min_height</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/press_lift</item>
     </style>
 
     <style name="WidgetButtonOutline">
@@ -44,7 +60,7 @@
         <item name="android:textColor">@color/accent</item>
         <item name="android:textSize">14sp</item>
         <item name="android:minHeight">@dimen/min_touch_target</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/press_lift</item>
     </style>
 
     <style name="WidgetEditText">
@@ -67,6 +83,7 @@
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:foreground">?android:attr/selectableItemBackground</item>
+        <item name="android:stateListAnimator">@animator/press_lift</item>
     </style>
 
     <style name="AppTheme" parent="Base.AppTheme" />
@@ -110,6 +127,7 @@
         <item name="android:windowBackground">@drawable/dialog_bg</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:windowAnimationStyle">@style/AppDialogAnimation</item>
     </style>
 
     <!-- Typography scale (system sans; weights via textStyle). -->

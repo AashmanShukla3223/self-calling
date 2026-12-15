@@ -18,6 +18,7 @@ import com.parallax.selfcalling.databinding.ActivityStationBinding;
 import com.parallax.selfcalling.databinding.ItemRadioClipBinding;
 import com.parallax.selfcalling.databinding.ItemRadioSongBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.RadioClip;
 import com.parallax.selfcalling.util.RadioStation;
 import com.parallax.selfcalling.util.RadioStore;
@@ -84,6 +85,7 @@ public class RadioStationActivity extends Activity {
         b = ActivityStationBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 

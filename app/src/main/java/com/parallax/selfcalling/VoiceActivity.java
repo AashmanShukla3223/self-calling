@@ -12,6 +12,7 @@ import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivityVoiceBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.Prefs;
 import com.parallax.selfcalling.util.Preset;
 import com.parallax.selfcalling.util.RadioStation;
@@ -43,6 +44,7 @@ public class VoiceActivity extends Activity {
         b = ActivityVoiceBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) {
             getActionBar().setDisplayHomeAsUpEnabled(true);

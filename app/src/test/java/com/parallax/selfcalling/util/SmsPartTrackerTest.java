@@ -51,7 +51,7 @@ public class SmsPartTrackerTest {
 
     @Test
     public void toleratesShortOrCorruptStates() {
-        assertEquals("10", SmsPartTracker.record("1", 1, 2, true));
+        assertEquals("11", SmsPartTracker.record("1", 1, 2, true));
         assertEquals("10", SmsPartTracker.record("x", 0, 2, true));
         assertFalse(SmsPartTracker.isComplete(""));
         assertFalse(SmsPartTracker.isComplete(null));

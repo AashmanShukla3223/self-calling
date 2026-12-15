@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The previous sheet returns when the top one closes (back). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:anim/decelerate_interpolator">
+    <translate
+        android:duration="260"
+        android:fromXDelta="-5%p"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="260"
+        android:fromAlpha="0.9"
+        android:toAlpha="1" />
+</set>

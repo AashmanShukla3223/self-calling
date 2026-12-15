@@ -76,7 +76,8 @@
                 android:contentDescription="@string/action_call"
                 android:elevation="6dp"
                 android:focusable="true"
-                android:foreground="?android:attr/selectableItemBackgroundBorderless">
+                android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                android:stateListAnimator="@animator/press_lift">
 
                 <ImageView
                     android:layout_width="40dp"
@@ -122,11 +123,12 @@
                 android:background="@drawable/card"
                 android:clickable="true"
                 android:contentDescription="@string/preset_card_label"
-                android:elevation="2dp"
+                android:elevation="4dp"
                 android:focusable="true"
                 android:foreground="?android:attr/selectableItemBackground"
                 android:orientation="vertical"
-                android:padding="@dimen/card_padding">
+                android:padding="@dimen/card_padding"
+                android:stateListAnimator="@animator/press_lift">
 
                 <TextView
                     style="@style/SectionLabel"

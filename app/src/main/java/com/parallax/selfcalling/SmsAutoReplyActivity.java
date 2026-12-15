@@ -7,6 +7,7 @@ import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivitySmsAutoreplyBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.Prefs;
 
 /** Configure automatic SMS replies to incoming messages. */
@@ -27,6 +28,7 @@ public class SmsAutoReplyActivity extends Activity {
         b = ActivitySmsAutoreplyBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 

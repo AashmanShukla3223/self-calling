@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import com.parallax.selfcalling.databinding.ActivityBackupRestoreBinding;
 import com.parallax.selfcalling.util.BackupRestore;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.Prefs;
 
 import java.io.OutputStream;
@@ -32,6 +33,7 @@ public class BackupRestoreActivity extends Activity {
         b = ActivityBackupRestoreBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 

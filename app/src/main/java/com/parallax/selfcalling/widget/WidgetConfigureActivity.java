@@ -17,6 +17,7 @@ import android.widget.Toast;
 import com.parallax.selfcalling.R;
 import com.parallax.selfcalling.databinding.ActivityWidgetConfigureBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.Prefs;
 import com.parallax.selfcalling.util.Preset;
 import com.parallax.selfcalling.util.ShortcutSet;
@@ -41,6 +42,7 @@ public class WidgetConfigureActivity extends Activity {
         b = ActivityWidgetConfigureBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 

@@ -16,6 +16,7 @@ import com.parallax.selfcalling.databinding.ActivitySettingsBinding;
 import com.parallax.selfcalling.databinding.DialogBrandingBinding;
 import com.parallax.selfcalling.databinding.DialogRingAtBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.CallScheduler;
 import com.parallax.selfcalling.telecom.TelecomHelper;
 import com.parallax.selfcalling.util.Prefs;
@@ -36,6 +37,7 @@ public class SettingsActivity extends Activity {
         b = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) {
             getActionBar().setDisplayHomeAsUpEnabled(true);

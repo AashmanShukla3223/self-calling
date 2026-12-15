@@ -10,6 +10,7 @@ import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivityRecordBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 
 import java.io.File;
 import java.util.Locale;
@@ -33,6 +34,7 @@ public class RecordActivity extends Activity {
         b = ActivityRecordBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
 
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {

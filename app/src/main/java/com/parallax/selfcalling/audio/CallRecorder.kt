@@ -167,7 +167,9 @@ object CallRecorder {
         if (file != null && samplesWritten >= SAMPLE_RATE / 10 && peak > 0) {
             patchHeader(file, samplesWritten)
             lastCompletedName = file.name
-            lastCompletedAt = System.currentTimeMillis()
+            // Callers pass the connection's SystemClock.elapsedRealtime() start,
+            // so record the same clock here (not wall time, which never matches).
+            lastCompletedAt = SystemClock.elapsedRealtime()
         } else {
             file?.delete()
         }

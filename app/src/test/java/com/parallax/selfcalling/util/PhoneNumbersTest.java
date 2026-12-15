@@ -63,6 +63,6 @@ public class PhoneNumbersTest {
     public void requiresAtLeastSevenDigitsForSuffixMatch() {
         // 6-digit suffix is too weak to identify a subscriber.
         assertFalse(PhoneNumbers.matches("1234567890", "456789"));
-        assertTrue(PhoneNumbers.matches("1234567890", "3456789"));
+        assertTrue(PhoneNumbers.matches("1234567890", "4567890"));
     }
 }

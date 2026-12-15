@@ -29,6 +29,7 @@ object CallLogStore {
     }
 
     @JvmStatic
+    @Synchronized
     fun add(c: Context, e: CallEntry) {
         try {
             val sp = c.getSharedPreferences("selfcall", Context.MODE_PRIVATE)
@@ -46,6 +47,7 @@ object CallLogStore {
     }
 
     @JvmStatic
+    @Synchronized
     fun clear(c: Context) {
         c.getSharedPreferences("selfcall", Context.MODE_PRIVATE)
             .edit().remove(KEY).apply()

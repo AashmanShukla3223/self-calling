@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import com.parallax.selfcalling.databinding.ActivityLogBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.databinding.ItemCallBinding;
 import com.parallax.selfcalling.util.CallEntry;
 import com.parallax.selfcalling.util.CallLogStore;
@@ -95,6 +96,7 @@ public class LogActivity extends Activity {
         b = ActivityLogBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) {
             getActionBar().setDisplayHomeAsUpEnabled(true);

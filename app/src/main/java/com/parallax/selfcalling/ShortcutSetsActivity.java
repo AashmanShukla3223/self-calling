@@ -11,6 +11,7 @@ import android.widget.Toast;
 import com.parallax.selfcalling.databinding.ActivityShortcutsBinding;
 import com.parallax.selfcalling.databinding.ItemShortcutBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
+import com.parallax.selfcalling.util.Motion;
 import com.parallax.selfcalling.util.ShortcutSets;
 import com.parallax.selfcalling.util.ShortcutSet;
 
@@ -27,6 +28,7 @@ public class ShortcutSetsActivity extends Activity {
         b = ActivityShortcutsBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeToEdge.apply(this);
+        Motion.install(this);
         setActionBar(b.toolbar);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
 
