@@ -63,18 +63,20 @@ jobs:
       - name: Unit tests (all flavors)
         run: ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest --no-daemon --stacktrace
 
-      - name: Assemble debug variants
-        run: ./gradlew assembleGithubDebug assembleFdroidDebug --no-daemon --stacktrace
+      - name: Assemble debug variants and the release variant
+        # assembleGithubRelease is exactly what the release workflow builds; here it
+        # is unsigned (no keystore in CI) but validates the release-only packaging.
+        run: ./gradlew assembleGithubDebug assembleFdroidDebug assembleGithubRelease --no-daemon --stacktrace
 
       - name: Lint
         run: ./gradlew lintGithubDebug lintFdroidDebug --no-daemon --stacktrace
 
-      - name: Upload debug APKs
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: debug-apks
+          name: apks
           if-no-files-found: error
-          path: app/build/outputs/apk/*/debug/*.apk
+          path: app/build/outputs/apk/*/*/*.apk
 
       - name: Upload test & lint reports
         if: always()

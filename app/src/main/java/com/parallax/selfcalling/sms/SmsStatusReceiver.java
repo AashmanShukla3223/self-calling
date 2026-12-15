@@ -49,7 +49,7 @@ public class SmsStatusReceiver extends BroadcastReceiver {
         try {
             SmsLogStore.updateStatus(context, entryId, status);
         } catch (Exception e) {
-            Log.w(TAG, "Could not update SMS log status: " + e.getMessage());
+            Log.w(TAG, "Could not update SMS log status: " + e.getClass().getSimpleName());
         }
     }
 

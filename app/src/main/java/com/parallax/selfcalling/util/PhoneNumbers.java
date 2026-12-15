@@ -64,7 +64,8 @@ public final class PhoneNumbers {
         // comparison; retry without leading zeros.
         String za = stripLeadingZeros(da);
         String zb = stripLeadingZeros(db);
-        return !za.equals(da) || !zb.equals(db) ? suffixMatch(za, zb) : false;
+        boolean stripped = !za.equals(da) || !zb.equals(db);
+        return stripped && suffixMatch(za, zb);
     }
 
     private static boolean suffixMatch(String a, String b) {

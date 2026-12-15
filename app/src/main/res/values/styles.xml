@@ -82,7 +82,6 @@
         <item name="android:gravity">center</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
-        <item name="android:foreground">?android:attr/selectableItemBackground</item>
         <item name="android:stateListAnimator">@animator/press_lift</item>
     </style>
 

@@ -85,7 +85,8 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
                 }
                 sb.append(body);
             } catch (Exception e) {
-                Log.w(TAG, "Skipping malformed SMS PDU: " + e.getMessage());
+                // Log the failure kind only: exception text can echo addresses/content.
+                Log.w(TAG, "Skipping malformed SMS PDU: " + e.getClass().getSimpleName());
             }
         }
 
@@ -99,7 +100,7 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
                 processMessage(context, originatingAddress, messageBody,
                         globalEnabled, presets, subscription);
             } catch (Exception e) {
-                Log.w(TAG, "Failed to process SMS: " + e.getMessage());
+                Log.w(TAG, "Failed to process SMS: " + e.getClass().getSimpleName());
             }
         }
     }
@@ -160,7 +161,7 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
         try {
             sendReply(context, originatingAddress, replyMessage, entryId, subscription);
         } catch (Exception e) {
-            Log.w(TAG, "Auto-reply send failed: " + e.getMessage());
+            Log.w(TAG, "Auto-reply send failed: " + e.getClass().getSimpleName());
             SmsLogStore.updateStatus(context, entryId, "failed");
         }
     }

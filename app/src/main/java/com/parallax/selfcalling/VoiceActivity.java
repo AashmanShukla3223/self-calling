@@ -192,24 +192,24 @@ public class VoiceActivity extends Activity {
     }
 
     private void importAudio(Uri uri) {
-        try {
-            File dir = new File(getFilesDir(), "audio");
-            dir.mkdirs();
-            File out = new File(dir, "imported_" + queryName(uri));
-            InputStream in = getContentResolver().openInputStream(uri);
-            FileOutputStream fout = new FileOutputStream(out);
+        File dir = new File(getFilesDir(), "audio");
+        dir.mkdirs();
+        File out = new File(dir, "imported_" + queryName(uri));
+        try (InputStream in = getContentResolver().openInputStream(uri);
+             FileOutputStream fout = new FileOutputStream(out)) {
+            if (in == null) throw new IllegalStateException("Cannot open audio");
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) > 0) {
                 fout.write(buf, 0, n);
             }
-            fout.close();
-            in.close();
             java.util.List<String> chain = new java.util.ArrayList<>(preset.chainedFiles());
             chain.add(out.getAbsolutePath());
             save(Preset.VOICE_FILE, chain, preset.video);
             Toast.makeText(this, R.string.voice_imported, Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
+            // Don't leave a half-written file behind to be played later.
+            if (out.exists()) out.delete();
             Toast.makeText(this, R.string.voice_import_failed, Toast.LENGTH_SHORT).show();
         }
     }
