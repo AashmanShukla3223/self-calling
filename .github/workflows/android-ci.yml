@@ -3,55 +3,76 @@ name: Android CI
 on:
   push:
     branches: [main, "redesign/**"]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "*.gradle"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "gradlew"
+      - "gradlew.bat"
+      - ".github/workflows/android-ci.yml"
   pull_request:
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "*.gradle"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "gradlew"
+      - "gradlew.bat"
+      - ".github/workflows/android-ci.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    # Same Android build image as the release workflow (preinstalled SDK/JDK).
+    timeout-minutes: 45
+    # Keep the same Android SDK image used by release builds.
     container: mingc/android-build-box:latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
+      - name: Set up Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v6
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-v1
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+          # Use the fully open-source GitHub Actions cache provider.
+          cache-provider: basic
 
       - name: Install required SDK packages (only if missing)
         run: |
-          # The build image ships android-37/build-tools 36; only fall back to
-          # sdkmanager (preview channel for the future API level) if absent.
           if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
             yes | sdkmanager --licenses >/dev/null 2>&1 || true
-            sdkmanager --channel=3 "platforms;android-37" || true
+            sdkmanager --channel=3 "platforms;android-37"
           fi
           if [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
             yes | sdkmanager --licenses >/dev/null 2>&1 || true
-            sdkmanager "build-tools;36.0.0" || true
+            sdkmanager "build-tools;36.0.0"
           fi
-          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+          test -d "$ANDROID_HOME/platforms/android-37"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
 
-      - name: Unit tests (all flavors)
+      - name: Configure Android SDK
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
-          ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest --no-daemon
+
+      - name: Unit tests (all flavors)
+        run: ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest --no-daemon --stacktrace
 
       - name: Assemble debug variants
-        run: |
-          ./gradlew assembleGithubDebug assembleFdroidDebug --no-daemon
+        run: ./gradlew assembleGithubDebug assembleFdroidDebug --no-daemon --stacktrace
 
       - name: Lint
-        run: |
-          ./gradlew lintGithubDebug lintFdroidDebug --no-daemon
+        run: ./gradlew lintGithubDebug lintFdroidDebug --no-daemon --stacktrace
 
       - name: Upload test & lint reports
         if: always()
