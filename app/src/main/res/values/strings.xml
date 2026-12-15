@@ -154,6 +154,7 @@
     <string name="log_missed">Missed</string>
     <string name="log_canceled">Canceled</string>
     <string name="log_empty">No self calls yet</string>
+    <string name="sms_log_empty">No SMS messages yet</string>
     <string name="log_clear">Clear</string>
     <string name="log_clear_confirm">Clear the whole self-call log?</string>
 <string name="log_video_out">Outgoing video self-call</string>

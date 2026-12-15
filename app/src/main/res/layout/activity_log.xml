@@ -30,11 +30,7 @@
 
         <TextView
             android:id="@+id/empty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/log_empty"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            style="@style/EmptyState"
+            android:text="@string/log_empty" />
     </FrameLayout>
 </LinearLayout>
