@@ -147,7 +147,8 @@ public class MainActivity extends Activity {
         long now = System.currentTimeMillis();
         if (count > 0 && at > now) {
             String label = count > 1
-                    ? count + " incoming calls scheduled — tap to cancel all"
+                    ? getResources().getQuantityString(
+                            R.plurals.pending_chip_many, count, count)
                     : getString(R.string.pending_chip,
                             CallScheduler.fmtLeft(at - now));
             b.txtPending.setVisibility(android.view.View.VISIBLE);

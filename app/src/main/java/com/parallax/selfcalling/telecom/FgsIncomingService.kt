@@ -26,7 +26,7 @@ class FgsIncomingService : Service() {
     private val entries = mutableListOf<FireEntry>()
     private var foregroundStarted = false
 
-    data class FireEntry(val id: Int, val delayMs: Long, val fireAt: Long, val runnable: Runnable)
+    data class FireEntry(val id: Int, val fireAt: Long, val runnable: Runnable)
 
     override fun onCreate() {
         super.onCreate()
@@ -94,7 +94,7 @@ class FgsIncomingService : Service() {
             }
         }
         holder[0] = runnable
-        val entry = FireEntry(id, delayMs, fireAt, runnable)
+        val entry = FireEntry(id, fireAt, runnable)
         synchronized(entries) {
             // A duplicate delivery for the same id replaces, never double-rings.
             if (id >= 0) {
@@ -115,10 +115,11 @@ class FgsIncomingService : Service() {
         val earliest = snapshot.minByOrNull { it.fireAt }!!
         val count = snapshot.size
         val title = getString(R.string.app_name)
+        val left = CallScheduler.fmtLeft(earliest.fireAt - System.currentTimeMillis())
         val text = if (count == 1) {
-            "Incoming call in ${CallScheduler.fmtLeft(earliest.fireAt - System.currentTimeMillis())}"
+            getString(R.string.pending_notification_one, left)
         } else {
-            "$count incoming calls scheduled (next in ${CallScheduler.fmtLeft(earliest.fireAt - System.currentTimeMillis())})"
+            resources.getQuantityString(R.plurals.pending_notification_many, count, count, left)
         }
         if (Build.VERSION.SDK_INT >= 26) {
             try {
@@ -135,6 +136,7 @@ class FgsIncomingService : Service() {
                 .setWhen(earliest.fireAt)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
+                .setOngoing(true)
                 .build()
         } else {
             @Suppress("DEPRECATION")
@@ -144,17 +146,27 @@ class FgsIncomingService : Service() {
                 .setSmallIcon(R.drawable.ic_timer)
                 .setWhen(earliest.fireAt)
                 .setUsesChronometer(true)
+                .setOngoing(true)
                 .build()
         }
         if (!foregroundStarted) {
-            if (Build.VERSION.SDK_INT >= 34 && earliest.delayMs > 0) {
-                startForeground(2001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
-            } else if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(2001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL)
-            } else {
-                startForeground(2001, n)
+            // Always PHONE_CALL, never SHORT_SERVICE: a short service is killed
+            // after 3 minutes on Android 14+, and a countdown may wait 3 minutes
+            // per entry (or longer with several entries). PHONE_CALL has no such
+            // timeout and this app holds MANAGE_OWN_CALLS + FOREGROUND_SERVICE_PHONE_CALL.
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    startForeground(2001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL)
+                } else {
+                    startForeground(2001, n)
+                }
+                foregroundStarted = true
+            } catch (e: Exception) {
+                // Never crash the app because a background FGS start was refused;
+                // the AlarmManager backstop still rings the scheduled call.
+                android.util.Log.w("SelfCall", "pending-call notification failed: ${e.message}")
+                stopSelf()
             }
-            foregroundStarted = true
         } else {
             val nm = getSystemService(NotificationManager::class.java)
             nm?.notify(2001, n)

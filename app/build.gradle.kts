@@ -63,3 +63,8 @@ android {
         }
     }
 }
+
+dependencies {
+    // Only the standard test framework: the app itself stays dependency-free.
+    testImplementation("junit:junit:4.13.2")
+}

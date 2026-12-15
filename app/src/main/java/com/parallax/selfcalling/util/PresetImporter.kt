@@ -17,8 +17,6 @@ import java.util.Locale
  */
 object PresetImporter {
 
-    private val INVALID_NUMBER_CHARS = Regex("[^0-9+*#]")
-    private val EXTENSION = Regex("(?i)(?:;ext\\.?=|;extension=)\\s*\\d+")
     private val CHARSET_PARAM = Regex("(?i)CHARSET\\s*=\\s*\"?([^;\"]+)")
 
     /** Every phone number in the address book, de-duplicated by number. */
@@ -59,7 +57,11 @@ object PresetImporter {
         return parseVcards(text)
     }
 
-    /** Keeps digits and + * #, drops extensions, converts 00-prefixed international numbers. */
+    /**
+     * Keeps digits and + * #, drops extensions, converts 00-prefixed international numbers.
+     * The platform-specific decoding happens here; the actual normalisation lives in
+     * [PhoneNumbers] so it is unit-testable and shared with SMS sender matching.
+     */
     @JvmStatic
     fun normalizeNumber(raw: String?): String {
         if (raw == null) return ""
@@ -68,13 +70,7 @@ object PresetImporter {
             value = value.substring(4)
         }
         value = Uri.decode(value)
-        value = value.replace(EXTENSION, "")
-        value = value.replace(INVALID_NUMBER_CHARS, "")
-        if (value.startsWith("00") && value.length >= 8) {
-            value = "+" + value.substring(2)
-        }
-        if (value.none { it.isDigit() }) return ""
-        return value
+        return PhoneNumbers.normalize(value)
     }
 
     // ---- vCard parsing ----

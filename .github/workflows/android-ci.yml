@@ -47,18 +47,13 @@ jobs:
           # Use the fully open-source GitHub Actions cache provider.
           cache-provider: basic
 
-      - name: Install required SDK packages (only if missing)
-        run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
-            yes | sdkmanager --licenses >/dev/null 2>&1 || true
-            sdkmanager --channel=3 "platforms;android-37"
-          fi
-          if [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            yes | sdkmanager --licenses >/dev/null 2>&1 || true
-            sdkmanager "build-tools;36.0.0"
-          fi
-          test -d "$ANDROID_HOME/platforms/android-37"
-          test -d "$ANDROID_HOME/build-tools/36.0.0"
+      # The build image ships build-tools 36 and most platforms, but not the
+      # preview API 37 platform. AGP installs missing SDK packages itself when
+      # the licenses are accepted (that is how the release workflow builds), so
+      # only accept the licenses here instead of pinning sdkmanager package
+      # names that the SDK repository does not expose.
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Configure Android SDK
         run: |

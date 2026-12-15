@@ -13,6 +13,7 @@ import android.telephony.SmsMessage;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.parallax.selfcalling.util.PhoneNumbers;
 import com.parallax.selfcalling.util.Preset;
 import com.parallax.selfcalling.util.PresetImporter;
 import com.parallax.selfcalling.util.Prefs;
@@ -60,6 +61,8 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
         Object[] pdus = (Object[]) pdusObj;
         if (pdus.length == 0) return;
         String format = extras.getString("format");
+        // Answer on the SIM that received the message (dual-SIM); -1 = default.
+        int subscription = extras.getInt("subscription", extras.getInt("subId", -1));
 
         // Reassemble multi-part messages: group PDU bodies by sender, in order.
         Map<String, StringBuilder> bySender = new LinkedHashMap<>();
@@ -94,7 +97,7 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
             String messageBody = entry.getValue().toString();
             try {
                 processMessage(context, originatingAddress, messageBody,
-                        globalEnabled, presets);
+                        globalEnabled, presets, subscription);
             } catch (Exception e) {
                 Log.w(TAG, "Failed to process SMS: " + e.getMessage());
             }
@@ -103,18 +106,19 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
 
     private void processMessage(Context context, String originatingAddress,
                                 String messageBody, boolean globalEnabled,
-                                List<Preset> presets) {
+                                List<Preset> presets, int subscription) {
         // Log the received message (once per reassembled message).
         SmsLogStore.add(context, new SmsEntry(
             System.currentTimeMillis(), "in", originatingAddress,
             messageBody, "received"));
 
-        // Find matching preset by normalised number.
+        // Find matching preset: exact, international/national and trunk-prefix
+        // forms of one number all identify the same sender.
         String normalizedSender = PresetImporter.normalizeNumber(originatingAddress);
         if (normalizedSender.isEmpty()) return;
         Preset matched = null;
         for (Preset p : presets) {
-            if (normalizedSender.equals(PresetImporter.normalizeNumber(p.number))) {
+            if (PhoneNumbers.matches(normalizedSender, p.number)) {
                 matched = p;
                 break;
             }
@@ -154,42 +158,59 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
             System.currentTimeMillis(), "out", originatingAddress,
             replyMessage, "pending", entryId));
         try {
-            sendReply(context, originatingAddress, replyMessage, entryId);
+            sendReply(context, originatingAddress, replyMessage, entryId, subscription);
         } catch (Exception e) {
             Log.w(TAG, "Auto-reply send failed: " + e.getMessage());
             SmsLogStore.updateStatus(context, entryId, "failed");
         }
     }
 
-    private void sendReply(Context context, String destination, String text, String entryId) {
-        SmsManager smsManager = SmsManager.getDefault();
-        PendingIntent sentIntent = statusIntent(
-                context, SmsStatusReceiver.ACTION_SENT, entryId);
-        PendingIntent deliveredIntent = statusIntent(
-                context, SmsStatusReceiver.ACTION_DELIVERED, entryId);
+    private void sendReply(Context context, String destination, String text,
+                           String entryId, int subscription) {
+        SmsManager smsManager = smsFor(subscription);
         ArrayList<String> parts = smsManager.divideMessage(text);
         if (parts.size() <= 1) {
-            smsManager.sendTextMessage(destination, null, text, sentIntent, deliveredIntent);
+            smsManager.sendTextMessage(destination, null, text,
+                    statusIntent(context, SmsStatusReceiver.ACTION_SENT, entryId, 0, 1),
+                    statusIntent(context, SmsStatusReceiver.ACTION_DELIVERED, entryId, 0, 1));
         } else {
             ArrayList<PendingIntent> sentIntents = new ArrayList<>();
             ArrayList<PendingIntent> deliveredIntents = new ArrayList<>();
             for (int i = 0; i < parts.size(); i++) {
-                sentIntents.add(sentIntent);
-                deliveredIntents.add(deliveredIntent);
+                // One PendingIntent per part: identity ignores extras, so a shared
+                // one would merge every part's result into the last callback.
+                sentIntents.add(statusIntent(
+                        context, SmsStatusReceiver.ACTION_SENT, entryId, i, parts.size()));
+                deliveredIntents.add(statusIntent(
+                        context, SmsStatusReceiver.ACTION_DELIVERED, entryId, i, parts.size()));
             }
             smsManager.sendMultipartTextMessage(
                     destination, null, parts, sentIntents, deliveredIntents);
         }
     }
 
-    private PendingIntent statusIntent(Context context, String action, String entryId) {
+    /** SmsManager for the SIM the message arrived on, falling back to the default. */
+    @SuppressWarnings("deprecation")
+    private static SmsManager smsFor(int subscription) {
+        if (subscription <= 0) return SmsManager.getDefault();
+        try {
+            return SmsManager.getSmsManagerForSubscriptionId(subscription);
+        } catch (Exception e) {
+            return SmsManager.getDefault();
+        }
+    }
+
+    private PendingIntent statusIntent(Context context, String action,
+                                       String entryId, int partIndex, int partCount) {
         Intent intent = new Intent(context, SmsStatusReceiver.class)
                 .setAction(action)
-                .putExtra(SmsStatusReceiver.EXTRA_ENTRY_ID, entryId);
-        // Distinct request code per entry: PendingIntent identity ignores extras,
-        // so without this the callbacks of concurrent replies would overwrite
-        // each other's extras.
-        int requestCode = entryId.hashCode();
+                .putExtra(SmsStatusReceiver.EXTRA_ENTRY_ID, entryId)
+                .putExtra(SmsStatusReceiver.EXTRA_PART_INDEX, partIndex)
+                .putExtra(SmsStatusReceiver.EXTRA_PART_COUNT, partCount);
+        // Distinct request code per entry/action/part: PendingIntent identity
+        // ignores extras, so without this concurrent reply callbacks would
+        // overwrite each other's extras.
+        int requestCode = (entryId + ":" + action + ":" + partIndex).hashCode();
         return PendingIntent.getBroadcast(
                 context, requestCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

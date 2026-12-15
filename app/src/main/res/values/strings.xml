@@ -163,6 +163,15 @@
     <string name="toast_scheduled_now">Incoming call ringing now</string>
     <string name="toast_scheduled">Incoming call %s</string>
     <string name="pending_chip">Incoming call %s — tap to cancel</string>
+    <plurals name="pending_chip_many">
+        <item quantity="one">%1$d incoming call scheduled — tap to cancel all</item>
+        <item quantity="other">%1$d incoming calls scheduled — tap to cancel all</item>
+    </plurals>
+    <string name="pending_notification_one">Incoming call in %1$s</string>
+    <plurals name="pending_notification_many">
+        <item quantity="one">%1$d incoming call scheduled (next in %2$s)</item>
+        <item quantity="other">%1$d incoming calls scheduled (next in %2$s)</item>
+    </plurals>
     <string name="toast_canceled">Scheduled call canceled</string>
     <string name="shortcut_step_call">Simulated incoming call</string>
     <string name="shortcut_step_message">Send SMS message</string>
