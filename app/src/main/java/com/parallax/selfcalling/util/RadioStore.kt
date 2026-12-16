@@ -18,7 +18,13 @@ object RadioStore {
         val out = mutableListOf<RadioStation>()
         try {
             val arr = JSONArray(sp(c).getString(KEY_STATIONS, "[]"))
-            for (i in 0 until arr.length()) out.add(RadioStation.fromJson(arr.getJSONObject(i)))
+            for (i in 0 until arr.length()) {
+                // Skip one malformed station instead of discarding every station.
+                try {
+                    out.add(RadioStation.fromJson(arr.getJSONObject(i)))
+                } catch (_: Exception) {
+                }
+            }
         } catch (_: Exception) {
         }
         if (out.isEmpty()) out.add(RadioStation(name = "My Radio"))
@@ -36,6 +42,7 @@ object RadioStore {
     }
 
     @JvmStatic
+    @Synchronized
     fun saveStation(c: Context, station: RadioStation) {
         val all = stations(c)
         val idx = all.indexOfFirst { it.id == station.id }
@@ -72,6 +79,7 @@ object RadioStore {
     }
 
     @JvmStatic
+    @Synchronized
     fun addStation(c: Context, name: String): RadioStation {
         val s = RadioStation(name = name.trim().ifEmpty { "FM Station" })
         val all = stations(c)
@@ -81,6 +89,7 @@ object RadioStore {
     }
 
     @JvmStatic
+    @Synchronized
     fun deleteStation(c: Context, id: String) {
         val all = stations(c).filterNot { it.id == id }.toMutableList()
         if (all.isEmpty()) all.add(RadioStation(name = "My Radio"))

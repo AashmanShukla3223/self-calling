@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.parallax.selfcalling.databinding.ActivitySmsLogBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
@@ -39,11 +38,15 @@ public class SmsLogActivity extends Activity {
 
         reload();
 
-        b.btnClear.setOnClickListener(v -> {
-            SmsLogStore.clear(this);
-            reload();
-            Toast.makeText(this, R.string.log_clear_confirm, Toast.LENGTH_SHORT).show();
-        });
+        // Destructive: confirm first (the log cannot be restored), then clear.
+        b.btnClear.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setMessage(R.string.log_clear_confirm)
+                .setPositiveButton(R.string.log_clear, (d, w) -> {
+                    SmsLogStore.clear(this);
+                    reload();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
     }
 
     @Override
