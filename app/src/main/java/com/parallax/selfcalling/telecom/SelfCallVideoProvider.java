@@ -49,10 +49,13 @@ public class SelfCallVideoProvider extends Connection.VideoProvider {
     private HandlerThread renderThread;
     private Handler renderHandler;
 
-    private String cameraId;
-    private Surface previewSurface;
-    private Surface displaySurface;
-    private boolean txEnabled = true;
+    // Written by the main thread, read by the camera/render threads.
+    private volatile String cameraId;
+    private volatile Surface previewSurface;
+    private volatile Surface displaySurface;
+    private volatile boolean txEnabled = true;
+    /** Set when the call ended: late camera callbacks must close, not reopen, the device. */
+    private volatile boolean released;
     private int frame;
     private int drawWidth;
     private int drawHeight;
@@ -161,6 +164,7 @@ public class SelfCallVideoProvider extends Connection.VideoProvider {
 
     /** Stops camera and rendering; called when the call ends. */
     public void release() {
+        released = true;
         txEnabled = false;
         previewSurface = null;
         displaySurface = null;
@@ -196,6 +200,7 @@ public class SelfCallVideoProvider extends Connection.VideoProvider {
         if (cameraHandler == null) return;
         cameraHandler.post(() -> {
             releaseCamera();
+            if (released) return;
             CameraManager manager =
                     (CameraManager) ctx.getSystemService(Context.CAMERA_SERVICE);
             if (manager == null) return;
@@ -231,6 +236,12 @@ public class SelfCallVideoProvider extends Connection.VideoProvider {
     private final CameraDevice.StateCallback cameraCallback = new CameraDevice.StateCallback() {
         @Override
         public void onOpened(CameraDevice camera) {
+            // The provider may have been released while the camera was opening;
+            // closing here is the only chance to free the device.
+            if (released) {
+                camera.close();
+                return;
+            }
             cameraDevice = camera;
             startPreview(camera);
             handleCallSessionEvent(SESSION_EVENT_CAMERA_READY);
