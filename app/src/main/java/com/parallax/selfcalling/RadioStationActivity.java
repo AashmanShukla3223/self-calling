@@ -228,19 +228,22 @@ public class RadioStationActivity extends Activity {
     }
 
     private String copyIntoStation(Uri uri, String prefix) {
+        File out = null;
         try {
             File dir = RadioStore.INSTANCE.dir(this, station.getId());
-            File out = new File(dir, prefix + "_" + System.currentTimeMillis() + "_"
+            out = new File(dir, prefix + "_" + System.currentTimeMillis() + "_"
                     + sanitize(queryName(uri)));
-            InputStream in = getContentResolver().openInputStream(uri);
-            FileOutputStream fout = new FileOutputStream(out);
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) fout.write(buf, 0, n);
-            fout.close();
-            in.close();
+            try (InputStream in = getContentResolver().openInputStream(uri);
+                 FileOutputStream fout = new FileOutputStream(out)) {
+                if (in == null) throw new IllegalStateException("Cannot open audio");
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) fout.write(buf, 0, n);
+            }
             return out.getAbsolutePath();
         } catch (Exception e) {
+            // Don't leave a truncated file behind to be played later.
+            if (out != null && out.exists()) out.delete();
             return null;
         }
     }

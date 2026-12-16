@@ -15,6 +15,9 @@ object CallTonePlayer {
     private var ringbackOn = false
     private var ringbackRunnable: Runnable? = null
     private var ringbackTg: ToneGenerator? = null
+    private var ringbackAm: AudioManager? = null
+    /** Media volume before ringback forced it to max; -1 when nothing to restore. */
+    private var savedMusicVolume = -1
 
     @Synchronized
     @JvmStatic
@@ -23,9 +26,25 @@ object CallTonePlayer {
         if (!Prefs.dialingTone(ctx)) return
         ringbackOn = true
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        am?.mode = AudioManager.MODE_NORMAL
-        am?.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
-        ringbackTg = ToneGenerator(AudioManager.STREAM_MUSIC, 100)
+        if (am != null) {
+            am.mode = AudioManager.MODE_NORMAL
+            ringbackAm = am
+            savedMusicVolume = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            am.setStreamVolume(AudioManager.STREAM_MUSIC,
+                am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
+        }
+        // ToneGenerator can throw when the audio resources are unavailable
+        // (e.g. another app holds the hardware); a missing ringback is not fatal.
+        ringbackTg = try {
+            ToneGenerator(AudioManager.STREAM_MUSIC, 100)
+        } catch (_: Exception) {
+            null
+        }
+        if (ringbackTg == null) {
+            restoreVolume()
+            ringbackOn = false
+            return
+        }
         val r = object : Runnable {
             override fun run() {
                 if (!ringbackOn) return
@@ -46,6 +65,16 @@ object CallTonePlayer {
         try { ringbackTg?.stopTone() } catch (_: Exception) { }
         try { ringbackTg?.release() } catch (_: Exception) { }
         ringbackTg = null
+        restoreVolume()
+    }
+
+    /** Puts the user's media volume back after ringback raised it. */
+    private fun restoreVolume() {
+        if (savedMusicVolume >= 0) {
+            try { ringbackAm?.setStreamVolume(AudioManager.STREAM_MUSIC, savedMusicVolume, 0) } catch (_: Exception) { }
+        }
+        savedMusicVolume = -1
+        ringbackAm = null
     }
 
     @Synchronized

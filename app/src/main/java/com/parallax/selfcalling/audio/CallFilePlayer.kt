@@ -63,7 +63,7 @@ object CallFilePlayer {
                 PcmDecoder.SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO,
                 AudioFormat.ENCODING_PCM_16BIT
             ).coerceAtLeast(320 * 2) * 4
-            AudioTrack(
+            val t = AudioTrack(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -74,12 +74,16 @@ object CallFilePlayer {
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build(),
                 buf, AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE
-            ).also {
-                if (it.state == AudioTrack.STATE_INITIALIZED) {
-                    track = it
-                    it.play()
-                }
+            )
+            if (t.state != AudioTrack.STATE_INITIALIZED) {
+                // Never hand an uninitialized track to the writer: it would both
+                // leak (not stored, never released) and throw on the first write.
+                try { t.release() } catch (_: Exception) { }
+                return null
             }
+            track = t
+            t.play()
+            t
         } catch (_: Exception) {
             null
         }
@@ -107,7 +111,13 @@ object CallFilePlayer {
                 val n = minOf(chunk.size, pcm.size - pos)
                 System.arraycopy(pcm, pos, chunk, 0, n)
                 CallRecorder.onRemote(chunk, n)
-                val written = t.write(chunk, 0, n)
+                // stop() may release the track from another thread while a write
+                // is in flight; treat that as a normal end instead of crashing.
+                val written = try {
+                    t.write(chunk, 0, n)
+                } catch (_: Exception) {
+                    break
+                }
                 if (written < 0) break
                 pos += n
             }

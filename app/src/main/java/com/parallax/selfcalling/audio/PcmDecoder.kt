@@ -34,30 +34,21 @@ object PcmDecoder {
         // Resampling state, reset when the source format changes.
         var srcRate = SAMPLE_RATE
         var srcChannels = 1
-        var fracPos = 0.0
-        var lastSample = 0
-        var haveLast = false
+        val resampler = MonoResampler(SAMPLE_RATE)
 
         fun emitMono(mono: Short) {
-            if (!haveLast) {
-                lastSample = mono.toInt()
-                haveLast = true
-                fracPos = 0.0
-                return
-            }
-            var acc = fracPos
-            while (acc >= 1.0) {
-                acc -= 1.0
+            val count = resampler.feed(mono)
+            if (count <= 0) return
+            val value = resampler.valueToEmit().coerceIn(-32768, 32767).toShort()
+            for (i in 0 until count) {
                 if (outSize >= outBuf.size) {
                     val bigger = ShortArray(outBuf.size * 2)
                     System.arraycopy(outBuf, 0, bigger, 0, outSize)
                     outBuf = bigger
                 }
-                outBuf[outSize++] = lastSample.coerceIn(-32768, 32767).toShort()
+                outBuf[outSize++] = value
                 if (outSize >= MAX_SAMPLES) return
             }
-            fracPos = acc + SAMPLE_RATE.toDouble() / srcRate.toDouble()
-            lastSample = mono.toInt()
         }
 
         try {
@@ -81,6 +72,7 @@ object PcmDecoder {
             } else 1
             if (srcRate <= 0) srcRate = SAMPLE_RATE
             if (srcChannels <= 0) srcChannels = 1
+            resampler.setSourceRate(srcRate)
 
             val mime = format.getString(MediaFormat.KEY_MIME)!!
             decoder = MediaCodec.createDecoderByType(mime)
@@ -120,7 +112,8 @@ object PcmDecoder {
                         }
                         if (srcRate <= 0) srcRate = SAMPLE_RATE
                         if (srcChannels <= 0) srcChannels = 1
-                        haveLast = false
+                        resampler.setSourceRate(srcRate)
+                        resampler.reset()
                     }
                     outIdx >= 0 -> {
                         val outBuf = decoder.getOutputBuffer(outIdx)!!

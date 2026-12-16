@@ -3,6 +3,7 @@ package com.parallax.selfcalling.audio
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.SystemClock
+import com.parallax.selfcalling.util.WavHeader
 import java.io.File
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
@@ -111,7 +112,7 @@ object CallRecorder {
             val name = if (slug.isEmpty()) "call_$stamp.wav" else "${slug}_$stamp.wav"
             val file = File(recordingsDir(ctx.applicationContext), name)
             val fos = FileOutputStream(file)
-            fos.write(ByteArray(44)) // placeholder header, patched on stop
+            fos.write(ByteArray(WavHeader.SIZE)) // placeholder header, patched on stop
             stream = fos
             currentFile = file
             samplesWritten = 0
@@ -343,24 +344,10 @@ object CallRecorder {
     }
 
     private fun patchHeader(file: File, samples: Long) {
-        val dataSize = samples * 2
         try {
             RandomAccessFile(file, "rw").use { raf ->
                 raf.seek(0)
-                val out = java.io.ByteArrayOutputStream()
-                fun str(s: String) { out.write(s.toByteArray(Charsets.US_ASCII)) }
-                fun u32(v: Int) {
-                    out.write(v and 0xFF); out.write((v shr 8) and 0xFF)
-                    out.write((v shr 16) and 0xFF); out.write((v shr 24) and 0xFF)
-                }
-                fun u16(v: Int) {
-                    out.write(v and 0xFF); out.write((v shr 8) and 0xFF)
-                }
-                str("RIFF"); u32((36 + dataSize).toInt()); str("WAVE")
-                str("fmt "); u32(16); u16(1); u16(1)
-                u32(SAMPLE_RATE); u32(SAMPLE_RATE * 2); u16(2); u16(16)
-                str("data"); u32(dataSize.toInt())
-                raf.write(out.toByteArray())
+                raf.write(WavHeader.build(SAMPLE_RATE, 1, 16, samples * 2))
             }
         } catch (_: Exception) {
         }

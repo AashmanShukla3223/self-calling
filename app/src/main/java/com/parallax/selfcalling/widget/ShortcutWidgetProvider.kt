@@ -18,9 +18,6 @@ import com.parallax.selfcalling.util.ShortcutSets
  */
 class ShortcutWidgetProvider : AppWidgetProvider() {
 
-    companion object {
-        private const val PREFS = "widget_shortcut"
-    }
     private fun setKey(appWidgetId: Int) = "set_id_$appWidgetId"
 
     private fun saveSetId(context: Context, appWidgetId: Int, setId: Int) {
@@ -85,38 +82,49 @@ class ShortcutWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    private fun updateWidget(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
-        val setId = loadSetId(context, appWidgetId)
-        val views = RemoteViews(context.packageName, R.layout.widget_shortcut)
+    companion object {
+        private const val PREFS = "widget_shortcut"
 
-        if (setId >= 0) {
-            val set = ShortcutSets.get(context, setId)
-            if (set != null) {
-                views.setTextViewText(R.id.widgetTitle, set.name)
-                views.setTextViewText(R.id.widgetSub, context.resources.getQuantityString(
-                    R.plurals.widget_steps_tap, set.steps.size, set.steps.size))
+        /**
+         * Renders and publishes one widget instance, including its tap action.
+         * Public so the configuration activity can apply it immediately: the
+         * system does not reliably send APPWIDGET_UPDATE after configuration.
+         */
+        @JvmStatic
+        fun updateWidget(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
+            val setId = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt("set_id_$appWidgetId", -1)
+            val views = RemoteViews(context.packageName, R.layout.widget_shortcut)
+
+            if (setId >= 0) {
+                val set = ShortcutSets.get(context, setId)
+                if (set != null) {
+                    views.setTextViewText(R.id.widgetTitle, set.name)
+                    views.setTextViewText(R.id.widgetSub, context.resources.getQuantityString(
+                        R.plurals.widget_steps_tap, set.steps.size, set.steps.size))
+                } else {
+                    views.setTextViewText(R.id.widgetTitle, context.getString(R.string.widget_set_title))
+                    views.setTextViewText(R.id.widgetSub, context.getString(R.string.widget_not_configured))
+                }
             } else {
                 views.setTextViewText(R.id.widgetTitle, context.getString(R.string.widget_set_title))
-                views.setTextViewText(R.id.widgetSub, context.getString(R.string.widget_not_configured))
+                views.setTextViewText(R.id.widgetSub, context.getString(R.string.widget_tap_to_configure))
             }
-        } else {
-            views.setTextViewText(R.id.widgetTitle, context.getString(R.string.widget_set_title))
-            views.setTextViewText(R.id.widgetSub, context.getString(R.string.widget_tap_to_configure))
-        }
 
-        // Tap to run / configure
-        val runIntent = Intent(context, ShortcutWidgetProvider::class.java).apply {
-            action = "com.parallax.selfcalling.widget.RUN_SET"
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        }
-        val pending = android.app.PendingIntent.getBroadcast(
-            context, appWidgetId, runIntent,
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        views.setOnClickPendingIntent(R.id.widgetIcon, pending)
-        views.setOnClickPendingIntent(R.id.widgetTitle, pending)
-        views.setOnClickPendingIntent(R.id.widgetSub, pending)
+            // Tap to run / configure
+            val runIntent = Intent(context, ShortcutWidgetProvider::class.java).apply {
+                action = "com.parallax.selfcalling.widget.RUN_SET"
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            }
+            val pending = android.app.PendingIntent.getBroadcast(
+                context, appWidgetId, runIntent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widgetIcon, pending)
+            views.setOnClickPendingIntent(R.id.widgetTitle, pending)
+            views.setOnClickPendingIntent(R.id.widgetSub, pending)
 
-        manager.updateAppWidget(appWidgetId, views)
+            manager.updateAppWidget(appWidgetId, views)
+        }
     }
 }
