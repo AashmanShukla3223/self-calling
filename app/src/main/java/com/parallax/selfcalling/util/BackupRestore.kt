@@ -19,14 +19,18 @@ object BackupRestore {
 
     /** Export everything to a JSON string. */
     @JvmStatic
-    fun export(c: Context): String {
+    fun export(c: Context): String = exportFrom(sp(c))
+
+    /** Same as [export] against explicit storage (unit-testable with an in-memory fake). */
+    @JvmStatic
+    fun exportFrom(sp: SharedPreferences): String {
         val out = JSONObject()
         try {
-            out.put("presets", JSONArray(sp(c).getString(KEY_PRESETS, "[]")))
-            out.put("shortcut_sets", JSONArray(sp(c).getString(KEY_SETS, "[]")))
-            out.put("active_preset", sp(c).getInt(KEY_ACTIVE_INDEX, 0))
-            out.put(KEY_RADIO_STATIONS, JSONArray(sp(c).getString(KEY_RADIO_STATIONS, "[]")))
-            out.put(KEY_RADIO_ACTIVE, sp(c).getString(KEY_RADIO_ACTIVE, "") ?: "")
+            out.put("presets", JSONArray(sp.getString(KEY_PRESETS, "[]")))
+            out.put("shortcut_sets", JSONArray(sp.getString(KEY_SETS, "[]")))
+            out.put("active_preset", sp.getInt(KEY_ACTIVE_INDEX, 0))
+            out.put(KEY_RADIO_STATIONS, JSONArray(sp.getString(KEY_RADIO_STATIONS, "[]")))
+            out.put(KEY_RADIO_ACTIVE, sp.getString(KEY_RADIO_ACTIVE, "") ?: "")
             out.put("version", 1)
         } catch (_: Exception) {
         }
@@ -40,7 +44,14 @@ object BackupRestore {
      * presets/sets with unparseable data. Returns true only if applied.
      */
     @JvmStatic
-    fun importData(c: Context, json: String): Boolean {
+    fun importData(c: Context, json: String): Boolean = importInto(sp(c), json)
+
+    /**
+     * Same as [importData] but against explicit storage, so the validation and
+     * the all-or-nothing write can be unit-tested with an in-memory prefs fake.
+     */
+    @JvmStatic
+    fun importInto(sp: SharedPreferences, json: String): Boolean {
         try {
             val o = JSONObject(json)
             if (o.optInt("version", 1) > 1) return false // future format: refuse
@@ -86,7 +97,7 @@ object BackupRestore {
             }
 
             // Everything validated: apply in one edit.
-            val e = sp(c).edit()
+            val e = sp.edit()
             if (presetsJson != null) e.putString(KEY_PRESETS, presetsJson)
             if (setsJson != null) e.putString(KEY_SETS, setsJson)
             if (stationsJson != null) e.putString(KEY_RADIO_STATIONS, stationsJson)

@@ -65,6 +65,9 @@ android {
 }
 
 dependencies {
-    // Only the standard test framework: the app itself stays dependency-free.
+    // Test-only dependencies: the app itself stays dependency-free. The real
+    // org.json implementation replaces the stubbed android.jar one so JSON
+    // persistence code can be exercised on the JVM.
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
