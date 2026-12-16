@@ -62,6 +62,16 @@ android {
             dimension = "distribution"
         }
     }
+
+    testOptions {
+        unitTests {
+            // Framework stubs return defaults instead of throwing, so code paths
+            // that construct plain framework objects (e.g. Intents) can be
+            // exercised on the JVM. Everything with real behaviour comes from
+            // the test doubles in app/src/test.
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {

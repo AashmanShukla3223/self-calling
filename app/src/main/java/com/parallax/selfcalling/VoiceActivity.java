@@ -17,6 +17,7 @@ import com.parallax.selfcalling.util.Prefs;
 import com.parallax.selfcalling.util.Preset;
 import com.parallax.selfcalling.util.RadioStation;
 import com.parallax.selfcalling.util.RadioStore;
+import com.parallax.selfcalling.util.UniqueNames;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -194,7 +195,7 @@ public class VoiceActivity extends Activity {
     private void importAudio(Uri uri) {
         File dir = new File(getFilesDir(), "audio");
         dir.mkdirs();
-        File out = new File(dir, "imported_" + queryName(uri));
+        File out = UniqueNames.uniqueFile(dir, "imported_" + queryName(uri));
         try (InputStream in = getContentResolver().openInputStream(uri);
              FileOutputStream fout = new FileOutputStream(out)) {
             if (in == null) throw new IllegalStateException("Cannot open audio");

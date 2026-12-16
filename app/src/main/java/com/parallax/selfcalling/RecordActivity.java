@@ -11,6 +11,7 @@ import android.widget.Toast;
 import com.parallax.selfcalling.databinding.ActivityRecordBinding;
 import com.parallax.selfcalling.util.EdgeToEdge;
 import com.parallax.selfcalling.util.Motion;
+import com.parallax.selfcalling.util.UniqueNames;
 
 import java.io.File;
 import java.util.Locale;
@@ -50,7 +51,7 @@ public class RecordActivity extends Activity {
         if (recording || rec != null) return; // never stack two MediaRecorders
         File dir = new File(getFilesDir(), "audio");
         dir.mkdirs();
-        out = new File(dir, "recording.m4a");
+        out = UniqueNames.uniqueFile(dir, "recording.m4a");
         try {
             rec = new MediaRecorder();
             rec.setAudioSource(MediaRecorder.AudioSource.MIC);

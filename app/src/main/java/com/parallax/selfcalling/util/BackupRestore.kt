@@ -25,15 +25,31 @@ object BackupRestore {
     @JvmStatic
     fun exportFrom(sp: SharedPreferences): String {
         val out = JSONObject()
+        // Each section is exported independently: one corrupt stored value must
+        // not drop every other section from the backup. A section that cannot be
+        // parsed is omitted entirely, so restoring the backup leaves it alone
+        // instead of overwriting it with an empty list.
         try {
             out.put("presets", JSONArray(sp.getString(KEY_PRESETS, "[]")))
-            out.put("shortcut_sets", JSONArray(sp.getString(KEY_SETS, "[]")))
-            out.put("active_preset", sp.getInt(KEY_ACTIVE_INDEX, 0))
-            out.put(KEY_RADIO_STATIONS, JSONArray(sp.getString(KEY_RADIO_STATIONS, "[]")))
-            out.put(KEY_RADIO_ACTIVE, sp.getString(KEY_RADIO_ACTIVE, "") ?: "")
-            out.put("version", 1)
         } catch (_: Exception) {
         }
+        try {
+            out.put("shortcut_sets", JSONArray(sp.getString(KEY_SETS, "[]")))
+        } catch (_: Exception) {
+        }
+        try {
+            out.put("active_preset", sp.getInt(KEY_ACTIVE_INDEX, 0))
+        } catch (_: Exception) {
+        }
+        try {
+            out.put(KEY_RADIO_STATIONS, JSONArray(sp.getString(KEY_RADIO_STATIONS, "[]")))
+        } catch (_: Exception) {
+        }
+        try {
+            out.put(KEY_RADIO_ACTIVE, sp.getString(KEY_RADIO_ACTIVE, "") ?: "")
+        } catch (_: Exception) {
+        }
+        out.put("version", 1)
         return out.toString()
     }
 
@@ -74,7 +90,7 @@ object BackupRestore {
                 val arr = o.getJSONArray("shortcut_sets")
                 for (i in 0 until arr.length()) {
                     val s = arr.getJSONObject(i) // throws if not an object
-                    if (!s.has("id") || s.optString("name", "").isBlank()) return false
+                    if (!s.has("id") || s.isNull("id") || s.optString("name", "").isBlank()) return false
                 }
                 setsJson = arr.toString()
             }

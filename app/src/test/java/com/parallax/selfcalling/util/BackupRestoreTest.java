@@ -130,4 +130,62 @@ public class BackupRestoreTest {
         assertTrue(BackupRestore.importInto(prefs, BackupRestore.exportFrom(prefs)));
         assertTrue(prefs.getString("presets", "").contains("Old"));
     }
+
+    @Test
+    public void exportKeepsGoodSectionsWhenOneStoredValueIsCorrupt() {
+        prefs.edit()
+                .putString("presets", "{not json")
+                .putString("shortcut_sets", "[{\"id\":1,\"name\":\"Kept\",\"steps\":[]}]")
+                .putString("radio_stations", "[{\"id\":\"r1\",\"name\":\"FM\"}]")
+                .apply();
+
+        String json = BackupRestore.exportFrom(prefs);
+
+        assertFalse("corrupt section must be omitted, not exported empty",
+                json.contains("\"presets\""));
+        assertTrue(json.contains("Kept"));
+        assertTrue(json.contains("r1"));
+
+        // Restoring that backup leaves the corrupt section alone instead of
+        // replacing it with an empty list.
+        FakeSharedPreferences target = new FakeSharedPreferences();
+        target.edit().putString("presets", OLD_PRESETS).apply();
+        assertTrue(BackupRestore.importInto(target, json));
+        assertEquals(OLD_PRESETS, target.getString("presets", ""));
+        assertTrue(target.getString("shortcut_sets", "").contains("Kept"));
+    }
+
+    @Test
+    public void importFailureIsAtomicAcrossAllSections() {
+        prefs.edit()
+                .putString("shortcut_sets", "[{\"id\":1,\"name\":\"OldSet\",\"steps\":[]}]")
+                .apply();
+        assertFalse(BackupRestore.importInto(prefs, backup(
+                "[{\"name\":\"A\",\"number\":\"1\"}]",
+                "\"shortcut_sets\":[{\"name\":\"No id\"}]")));
+        assertEquals(OLD_PRESETS, prefs.getString("presets", ""));
+        assertTrue(prefs.getString("shortcut_sets", "").contains("OldSet"));
+    }
+
+    @Test
+    public void shortcutSetWithNullIdIsRejected() {
+        assertFalse(BackupRestore.importInto(prefs,
+                backup(null, "\"shortcut_sets\":[{\"id\":null,\"name\":\"X\"}]")));
+        assertEquals(OLD_PRESETS, prefs.getString("presets", ""));
+    }
+
+    @Test
+    public void wrongTypeForActivePresetIsRejectedWithoutWrites() {
+        assertFalse(BackupRestore.importInto(prefs,
+                "{\"presets\":[{\"name\":\"A\",\"number\":\"1\"}],\"active_preset\":\"first\"}"));
+        assertEquals(OLD_PRESETS, prefs.getString("presets", ""));
+        assertEquals(0, prefs.getInt("active_preset", -1));
+    }
+
+    @Test
+    public void legacyBackupWithoutVersionIsAccepted() {
+        assertTrue(BackupRestore.importInto(prefs,
+                "{\"presets\":[{\"name\":\"Legacy\",\"number\":\"123\"}]}"));
+        assertTrue(prefs.getString("presets", "").contains("Legacy"));
+    }
 }
