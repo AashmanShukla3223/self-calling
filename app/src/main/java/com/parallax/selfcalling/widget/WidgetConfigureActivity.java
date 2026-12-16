@@ -10,7 +10,6 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.ListView;
-import android.widget.RemoteViews;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -65,10 +64,10 @@ public class WidgetConfigureActivity extends Activity {
             ShortcutSet set = items.get(position);
             saveSetId(appWidgetId, set.id);
 
-            // Update the widget immediately
+            // Update the widget immediately, including its tap action:
+            // the system does not reliably send APPWIDGET_UPDATE after configure.
             android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(this);
-            // onUpdate won't be called automatically after configure; call update directly
-            manager.updateAppWidget(appWidgetId, buildRemoteViews());
+            ShortcutWidgetProvider.updateWidget(this, manager, appWidgetId);
 
             setResult(RESULT_OK, (new Intent()).putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId));
             finish();
@@ -90,26 +89,6 @@ public class WidgetConfigureActivity extends Activity {
         SharedPreferences.Editor editor = getSharedPreferences(PREFS, MODE_PRIVATE).edit();
         editor.putInt(SET_ID_KEY + appWidgetId, setId);
         editor.apply();
-    }
-
-    private RemoteViews buildRemoteViews() {
-        RemoteViews views = new RemoteViews(getPackageName(), R.layout.widget_shortcut);
-        int setId = getSharedPreferences(PREFS, MODE_PRIVATE).getInt(SET_ID_KEY + appWidgetId, -1);
-        if (setId >= 0) {
-            ShortcutSet set = ShortcutSets.get(this, setId);
-            if (set != null) {
-                views.setTextViewText(R.id.widgetTitle, set.name);
-                views.setTextViewText(R.id.widgetSub, getResources().getQuantityString(
-                        R.plurals.widget_steps_tap, set.steps.size(), set.steps.size()));
-            } else {
-                views.setTextViewText(R.id.widgetTitle, getString(R.string.widget_set_title));
-                views.setTextViewText(R.id.widgetSub, getString(R.string.widget_not_configured));
-            }
-        } else {
-            views.setTextViewText(R.id.widgetTitle, getString(R.string.widget_set_title));
-            views.setTextViewText(R.id.widgetSub, getString(R.string.widget_tap_to_configure));
-        }
-        return views;
     }
 
     private class Adapter extends BaseAdapter {

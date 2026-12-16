@@ -19,9 +19,9 @@ import com.parallax.selfcalling.util.PresetImporter;
 import com.parallax.selfcalling.util.Prefs;
 import com.parallax.selfcalling.util.SmsEntry;
 import com.parallax.selfcalling.util.SmsLogStore;
+import com.parallax.selfcalling.util.SmsPartAssembler;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -65,7 +65,7 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
         int subscription = extras.getInt("subscription", extras.getInt("subId", -1));
 
         // Reassemble multi-part messages: group PDU bodies by sender, in order.
-        Map<String, StringBuilder> bySender = new LinkedHashMap<>();
+        SmsPartAssembler assembler = new SmsPartAssembler();
         for (Object pdu : pdus) {
             try {
                 if (!(pdu instanceof byte[])) continue;
@@ -77,13 +77,7 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
                 String originatingAddress = sms.getOriginatingAddress();
                 if (TextUtils.isEmpty(originatingAddress)) continue;
                 String body = sms.getMessageBody() != null ? sms.getMessageBody() : "";
-                // Manual get/put: Map.computeIfAbsent is API 24+, minSdk is 23.
-                StringBuilder sb = bySender.get(originatingAddress);
-                if (sb == null) {
-                    sb = new StringBuilder();
-                    bySender.put(originatingAddress, sb);
-                }
-                sb.append(body);
+                assembler.add(originatingAddress, body);
             } catch (Exception e) {
                 // Log the failure kind only: exception text can echo addresses/content.
                 Log.w(TAG, "Skipping malformed SMS PDU: " + e.getClass().getSimpleName());
@@ -93,9 +87,9 @@ public class SmsAutoReplyReceiver extends BroadcastReceiver {
         boolean globalEnabled = Prefs.smsAutoReplyEnabled(context);
         List<Preset> presets = Prefs.presets(context);
 
-        for (Map.Entry<String, StringBuilder> entry : bySender.entrySet()) {
+        for (Map.Entry<String, String> entry : assembler.messages().entrySet()) {
             String originatingAddress = entry.getKey();
-            String messageBody = entry.getValue().toString();
+            String messageBody = entry.getValue();
             try {
                 processMessage(context, originatingAddress, messageBody,
                         globalEnabled, presets, subscription);
