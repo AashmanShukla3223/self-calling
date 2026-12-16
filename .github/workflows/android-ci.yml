@@ -61,6 +61,7 @@ jobs:
           chmod +x gradlew
 
       - name: Unit tests (all flavors)
+        shell: bash
         run: |
           set -o pipefail
           ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest --no-daemon --stacktrace 2>&1 \
