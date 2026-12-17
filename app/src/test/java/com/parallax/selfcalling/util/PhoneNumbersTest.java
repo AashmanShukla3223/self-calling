@@ -65,4 +65,22 @@ public class PhoneNumbersTest {
         assertFalse(PhoneNumbers.matches("1234567890", "456789"));
         assertTrue(PhoneNumbers.matches("1234567890", "4567890"));
     }
+
+    @Test
+    public void digitsStripsFormattingAndSymbols() {
+        assertEquals("15551234567", PhoneNumbers.digits("+1 (555) 123-4567"));
+        assertEquals("123", PhoneNumbers.digits("*123#"));
+        assertEquals("", PhoneNumbers.digits(null));
+    }
+
+    @Test
+    public void matchesRequiresADigitOnBothSides() {
+        assertFalse(PhoneNumbers.matches("AMAZON", "AMAZON"));
+        assertFalse(PhoneNumbers.matches(null, "+15551234567"));
+    }
+
+    @Test
+    public void matchesSameSubscriberWithDifferentCountryCodeOrTrunkPrefix() {
+        assertTrue(PhoneNumbers.matches("+44 7700 900123", "07700900123"));
+    }
 }

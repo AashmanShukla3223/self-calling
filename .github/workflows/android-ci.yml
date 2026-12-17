@@ -61,12 +61,43 @@ jobs:
           chmod +x gradlew
 
       - name: Unit tests (all flavors)
-        run: ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew testGithubDebugUnitTest testFdroidDebugUnitTest --no-daemon --stacktrace 2>&1 \
+            | tee unit-tests.log
 
-      - name: Assemble debug variants and the release variant
+      # Turn failures into annotations: they are readable from the API even
+      # when the log/artifact download endpoints are unavailable.
+      - name: Annotate unit-test failures
+        if: failure()
+        run: |
+          python3 - <<'EOF'
+          import glob, os, xml.etree.ElementTree as ET
+          found = False
+          for f in glob.glob('app/build/test-results/**/TEST-*.xml', recursive=True):
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  for bad in list(tc.iter('failure')) + list(tc.iter('error')):
+                      found = True
+                      first = ((bad.text or '').strip().splitlines() or [''])[0][:250]
+                      print(f"::error::{root.get('name')}.{tc.get('name')}: {first}")
+          if not found and os.path.exists('unit-tests.log'):
+              keys = ('error:', 'FAILED', 'Could not resolve', 'What went wrong')
+              with open('unit-tests.log', errors='replace') as log:
+                  for line in log:
+                      if any(k in line for k in keys):
+                          print('::error::' + line.strip()[:250])
+          EOF
+
+      - name: Assemble debug variants and both release variants
         # assembleGithubRelease is exactly what the release workflow builds; here it
         # is unsigned (no keystore in CI) but validates the release-only packaging.
-        run: ./gradlew assembleGithubDebug assembleFdroidDebug assembleGithubRelease --no-daemon --stacktrace
+        # The fdroid release is what F-Droid builds, so it must compile too.
+        run: ./gradlew assembleGithubDebug assembleFdroidDebug assembleGithubRelease assembleFdroidRelease --no-daemon --stacktrace
 
       - name: Lint
         run: ./gradlew lintGithubDebug lintFdroidDebug --no-daemon --stacktrace

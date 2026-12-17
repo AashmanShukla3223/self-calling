@@ -48,6 +48,12 @@ jobs:
       - name: Configure Android SDK
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
+      - name: Unit tests
+        # Never publish a tagged release whose tests fail. AGP 9 creates unit
+        # test tasks only for the debuggable variants, so run the debug one;
+        # it covers the same test sources as the release build.
+        run: ./gradlew testGithubDebugUnitTest --no-daemon --stacktrace
+
       - name: Build release APK
         run: ./gradlew assembleGithubRelease --no-daemon --stacktrace
 

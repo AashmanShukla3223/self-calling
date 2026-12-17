@@ -18,8 +18,8 @@ android {
         applicationId = "com.parallax.selfcalling"
         minSdk = 23
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.7.0"
+        versionCode = 10
+        versionName = "1.7.1"
     }
 
     signingConfigs {
@@ -60,6 +60,16 @@ android {
         }
         create("fdroid") {
             dimension = "distribution"
+        }
+    }
+
+    testOptions {
+        unitTests {
+            // Framework stubs return defaults instead of throwing, so code paths
+            // that construct plain framework objects (e.g. Intents) can be
+            // exercised on the JVM. Everything with real behaviour comes from
+            // the test doubles in app/src/test.
+            isReturnDefaultValues = true
         }
     }
 }

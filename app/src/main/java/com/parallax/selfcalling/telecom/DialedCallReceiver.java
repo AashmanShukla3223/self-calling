@@ -54,8 +54,11 @@ public class DialedCallReceiver extends BroadcastReceiver {
         }
     }
 
-    private static boolean isDialable(String number) {
-        if (TextUtils.isEmpty(number)) return false;
+    /** Package-private for unit tests: decides which dialed numbers may be re-routed. */
+    static boolean isDialable(String number) {
+        // Plain null/empty check instead of TextUtils.isEmpty: this method is
+        // pure and unit-tested on the JVM.
+        if (number == null || number.isEmpty()) return false;
         // sip: re-placed calls (ours) carry the number@host form.
         if (number.indexOf('@') >= 0) return false;
         if (!number.matches("[0-9+*#,;\\s-]+")) return false;

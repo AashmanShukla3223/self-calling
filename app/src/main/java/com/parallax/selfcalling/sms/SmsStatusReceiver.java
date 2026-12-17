@@ -54,8 +54,8 @@ public class SmsStatusReceiver extends BroadcastReceiver {
     }
 
     /** Final status text, or null while other parts of the same message are pending. */
-    private static String resolveStatus(Context c, boolean sent, String entryId,
-                                        int partIndex, int partCount, boolean ok) {
+    static String resolveStatus(Context c, boolean sent, String entryId,
+                                int partIndex, int partCount, boolean ok) {
         if (partCount <= 1 || partIndex < 0) {
             return sent ? (ok ? "sent" : "failed") : (ok ? "delivered" : "delivery failed");
         }
@@ -63,15 +63,20 @@ public class SmsStatusReceiver extends BroadcastReceiver {
         synchronized (SmsStatusReceiver.class) {
             SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             String state = SmsPartTracker.record(sp.getString(key, ""), partIndex, partCount, ok);
-            // A failed part is final; otherwise wait until every part has reported.
-            if (!ok || SmsPartTracker.isComplete(state)) {
+            if (SmsPartTracker.isComplete(state)) {
                 sp.edit().remove(key).apply();
                 boolean success = SmsPartTracker.isSuccess(state);
                 return sent
                         ? (success ? "sent" : "failed")
                         : (success ? "delivered" : "delivery failed");
             }
+            // Keep the state even after a failure: later successful parts must
+            // not complete it into a "sent"/"delivered" result and overwrite
+            // the failure that was already reported to the log.
             sp.edit().putString(key, state).apply();
+            if (!ok) {
+                return sent ? "failed" : "delivery failed";
+            }
             return null;
         }
     }

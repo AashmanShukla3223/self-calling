@@ -106,9 +106,12 @@ object TelecomHelper {
                 null
             }
             android.util.Log.d("SelfCall", "ensureRegistered: pa=${pa?.capabilities ?: "null"} label=${pa?.label} schemes=${pa?.supportedUriSchemes} enabled=${pa?.isEnabled}")
+            // The label is part of the account: a branding change must be pushed
+            // to Telecom immediately, not only on the next capability change.
             if (pa != null && pa.capabilities == capabilities()
-                    && pa.supportedUriSchemes == supportedSchemes()) {
-                android.util.Log.d("SelfCall", "ensureRegistered: capabilities and schemes match, skipping re-register")
+                    && pa.supportedUriSchemes == supportedSchemes()
+                    && pa.label?.toString() == Prefs.branding(c)) {
+                android.util.Log.d("SelfCall", "ensureRegistered: account is up to date, skipping re-register")
                 return
             }
             // Replace in place: PhoneAccountRegistrar keeps the previous enabled flag when the

@@ -3,6 +3,7 @@ package com.parallax.selfcalling.audio
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.SystemClock
+import com.parallax.selfcalling.util.UniqueNames
 import com.parallax.selfcalling.util.WavHeader
 import java.io.File
 import java.io.FileOutputStream
@@ -110,7 +111,7 @@ object CallRecorder {
                 .trim('_')
                 .take(24)
             val name = if (slug.isEmpty()) "call_$stamp.wav" else "${slug}_$stamp.wav"
-            val file = File(recordingsDir(ctx.applicationContext), name)
+            val file = UniqueNames.uniqueFile(recordingsDir(ctx.applicationContext), name)
             val fos = FileOutputStream(file)
             fos.write(ByteArray(WavHeader.SIZE)) // placeholder header, patched on stop
             stream = fos

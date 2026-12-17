@@ -80,7 +80,9 @@ public class FakeSharedPreferences implements SharedPreferences {
     }
 
     @Override
-    public Editor edit() {
+    public SharedPreferences.Editor edit() {
+        // Return the interface type: the concrete Editor is private, and Java
+        // cannot chain calls on a value whose static type is inaccessible.
         return new Editor();
     }
 
