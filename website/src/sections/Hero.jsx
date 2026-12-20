@@ -18,7 +18,8 @@ export default function Hero() {
           <p className="hero__lead">
             Self Calling turns your phone into its own caller: schedule a ring,
             answer a text automatically, or play a voice clip, a recording or a
-            radio station into the call. Everything runs on your device.
+            simulated FM radio station into the call. No account, no cloud, no
+            internet permission.
           </p>
           <div className="hero__actions">
             <a className="btn btn--primary" href={RELEASES_URL}>

@@ -1,11 +1,13 @@
-export default function Logo({ size = 32, withBackground = false }) {
+export default function Logo({ size = 32, withBackground = false, decorative = false }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 108 108"
-      role="img"
-      aria-label="Self Calling"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : 'Self Calling'}
+      aria-hidden={decorative ? 'true' : undefined}
+      focusable="false"
     >
       {withBackground && <rect width="108" height="108" rx="24" fill="#101923" />}
       {/* return-to-self loop arrow */}

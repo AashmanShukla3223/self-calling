@@ -6,12 +6,10 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer__inner">
         <div className="footer__brand">
-          <Logo size={24} />
+          <Logo size={24} decorative />
           <span>Self Calling</span>
         </div>
-        <p className="footer__note">
-          Made for Android. Everything stays on your device.
-        </p>
+        <p className="footer__note">Made for Android. Your app data stays on your device.</p>
         <nav className="footer__links" aria-label="Footer">
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             GitHub
@@ -23,6 +21,11 @@ export default function Footer() {
             Issues
           </a>
         </nav>
+        <p className="footer__privacy">
+          The Self Calling Android app stores its data locally and has no
+          network permission. This website loads the Roboto typeface from Google
+          Fonts, which requests files from Google&rsquo;s servers.
+        </p>
       </div>
     </footer>
   );

@@ -7,6 +7,20 @@ Marketing landing page for the Self Calling Android app.
   (navy `#101923`, green `#00DFA0`)
 - **Hosting:** GitHub Pages (Vercel config is kept as an alternative)
 
+## Page structure
+
+`Header` (with a compact mobile menu), `Hero`, `Story`, `Features`, `Radio`,
+`Screenshots`, `HowItWorks`, `Download`, `Footer`.
+
+- The screenshots in `src/assets/screenshots/` are the real app captures from
+  `fastlane/metadata/android/en-US/images/phoneScreenshots/`. Keep them in sync
+  with the app when new captures are available.
+- The FM Radio section uses a clearly labelled diagram instead of a screenshot
+  because the repository has no radio-screen capture.
+- The origin story only contains claims supported by the repository or the
+  project brief. The dashed note at the end of the story marks where personal
+  details can be added once the developer supplies them.
+
 ## Development
 
 ```bash

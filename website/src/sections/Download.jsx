@@ -8,8 +8,9 @@ export default function Download() {
           <span className="overline">Download</span>
           <h2>Put your phone on the line</h2>
           <p>
-            Grab the latest signed release for Android 6.0 and newer. The source
-            is on GitHub, with a separate F-Droid flavor for reproducible builds.
+            Grab the latest signed release for Android 6.0 and newer from
+            GitHub Releases. Self Calling is not on Google Play. The F-Droid
+            submission is pending review, so it is not available there yet.
           </p>
           <div className="download__actions">
             <a
@@ -33,8 +34,13 @@ export default function Download() {
             <li className="chip">Android 6.0+</li>
             <li className="chip">Signed APKs</li>
             <li className="chip">No account</li>
-            <li className="chip">Data stays on device</li>
+            <li className="chip">No ads or trackers</li>
+            <li className="chip">App data stays local</li>
           </ul>
+          <p className="download__note">
+            The Android app has no network permission; its data stays on your
+            device. This website is a separate thing and loads Google Fonts.
+          </p>
         </div>
       </div>
     </section>
