@@ -142,6 +142,30 @@ public final class SelfCallRegistry {
         refreshConferenceables();
     }
 
+    /**
+     * Keeps the network-like invariant that only one top-level call is active:
+     * when a call becomes active, every other active standalone call is put on hold.
+     *
+     * <p>Two simultaneously active calls never happen on a real phone, and OEM
+     * dialers (Samsung One UI among them) offer Swap but no working Merge in that
+     * state, because their Merge control expects an active call plus a held one.
+     * Holding the previous call also matches what the network does when the user
+     * answers a waiting call or connects a second outgoing one.
+     */
+    static synchronized void holdOtherActiveCalls(SelfCallConnection active) {
+        if (active == null || active.isEnded() || active.getConference() != null) {
+            return;
+        }
+        for (SelfCallConnection c : new ArrayList<>(sCalls)) {
+            if (c == active || c.isEnded() || c.getConference() != null) {
+                continue;
+            }
+            if (c.getState() == Connection.STATE_ACTIVE) {
+                c.onHold();
+            }
+        }
+    }
+
     static synchronized void setMuted(boolean muted) {
         sMuted = muted;
         if (muted) {

@@ -277,6 +277,13 @@ public class SelfCallConnection extends Connection {
             CallTonePlayer.stopRingback();
             CallTonePlayer.playConnect(ctx);
         }
+        if (state == STATE_ACTIVE) {
+            // A real network never leaves two calls active at once: answering or
+            // connecting a second call puts the previous one on hold. Keep that
+            // invariant so the dialer sees the standard active + held pair its
+            // Merge control is built on.
+            SelfCallRegistry.holdOtherActiveCalls(this);
+        }
         SelfCallRegistry.onConnectionStateChanged(this);
         if (state == STATE_ACTIVE) {
             scheduleAutoEndIfNeeded();

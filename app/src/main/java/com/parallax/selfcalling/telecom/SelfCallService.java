@@ -29,6 +29,10 @@ public class SelfCallService extends ConnectionService {
      */
     @Override
     public void onConference(Connection connection1, Connection connection2) {
+        // Reaches the log only when the dialer actually requests a merge; useful to
+        // tell "the button did nothing" apart from "the request was refused here".
+        android.util.Log.i("SelfCall", "onConference: " + describe(connection1)
+                + " + " + describe(connection2));
         if (!(connection1 instanceof SelfCallConnection)
                 || !(connection2 instanceof SelfCallConnection)
                 || connection1 == connection2) {
@@ -76,7 +80,19 @@ public class SelfCallService extends ConnectionService {
         android.util.Log.i("SelfCall", "conference created with 2 participants");
     }
 
+    private static String describe(Connection c) {
+        if (c == null) return "null";
+        String extra = "";
+        if (c instanceof SelfCallConnection) {
+            SelfCallConnection sc = (SelfCallConnection) c;
+            extra = (sc.getSelfCallConference() != null ? " inConference" : "")
+                    + (sc.isEnded() ? " ended" : "");
+        }
+        return c.getClass().getSimpleName() + "{state=" + c.getState() + extra + "}";
+    }
+
     private static void failMerge(Connection a, Connection b) {
+        android.util.Log.w("SelfCall", "merge refused: " + describe(a) + " + " + describe(b));
         if (android.os.Build.VERSION.SDK_INT < 30) return; // no merge-failure signal before API 30
         if (a != null) a.notifyConferenceMergeFailed();
         if (b != null) b.notifyConferenceMergeFailed();
