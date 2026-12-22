@@ -1,0 +1,1 @@
+- Fixed Merge when two self-calls are connected: the first call is now put on hold when a second one becomes active, so the dialer offers a working Merge (Samsung One UI included)
