@@ -18,8 +18,7 @@ Marketing landing page for the Self Calling Android app.
 - The FM Radio section uses a clearly labelled diagram instead of a screenshot
   because the repository has no radio-screen capture.
 - The origin story only contains claims supported by the repository or the
-  project brief. The dashed note at the end of the story marks where personal
-  details can be added once the developer supplies them.
+  project brief, written in the first person.
 
 ## Development
 

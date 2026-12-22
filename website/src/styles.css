@@ -904,18 +904,6 @@ h2 {
   font-size: 13px !important;
 }
 
-.story__placeholder {
-  max-width: 720px;
-  margin: 20px 0 0;
-  padding: 14px 16px;
-  border: 1px dashed var(--divider);
-  border-radius: 10px;
-  color: var(--text-2);
-  font-family: 'Roboto Mono', monospace;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
 .philosophy {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

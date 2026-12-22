@@ -2,17 +2,17 @@ const PHILOSOPHY = [
   {
     label: 'Input',
     title: 'Dissatisfaction',
-    text: 'Self-calling apps already existed, but their interfaces and overall execution did not deliver the experience that was wanted.',
+    text: "Self-calling apps already existed. Their interfaces and overall execution just didn't deliver what I wanted.",
   },
   {
     label: 'Process',
     title: 'Experiment & refine',
-    text: 'Experimentation, AI-assisted development, implementation, testing and repeated refinement.',
+    text: 'Try something, build it, test it on a phone, refine it, repeat. AI-assisted development is part of that loop.',
   },
   {
     label: 'Output',
     title: 'Self Calling',
-    text: 'An Android application that places self-calls through the native Telecom stack and keeps growing.',
+    text: 'An Android app that places self-calls through the native Telecom stack. Still growing.',
   },
 ];
 
@@ -66,11 +66,11 @@ export default function Story() {
       <div className="container">
         <header className="section__head">
           <span className="overline">Origin story</span>
-          <h2 id="story-title">The Story Behind Self Calling</h2>
+          <h2 id="story-title">Why I built Self Calling</h2>
           <p>
-            Self Calling exists because the available self-calling apps were not
-            good enough. What began as a reaction to those limits grew into a
-            much larger Android application.
+            Short version: the self-calling apps I tried weren&rsquo;t good
+            enough. It started as a reaction to that and somehow turned into a
+            much bigger Android app.
           </p>
         </header>
 
@@ -81,16 +81,14 @@ export default function Story() {
             </span>
             <div className="story__body">
               <span className="story__kicker">Chapter 1 &middot; Dissatisfaction</span>
-              <h3>Better was possible, so it was built</h3>
+              <h3>Better was possible, so I built it</h3>
               <p>
-                The project began with dissatisfaction. The self-calling apps
-                available to the developer did not provide the experience they
-                wanted: the interfaces were disappointing, and the overall
-                execution fell short of the idea.
+                I started this because the self-calling apps I tried
+                weren&rsquo;t cutting it. The interfaces felt off, and the
+                overall execution fell short of the idea.
               </p>
               <p>
-                Instead of accepting those limitations, the developer decided
-                to create a better solution.
+                So instead of living with that, I built my own.
               </p>
             </div>
           </li>
@@ -103,18 +101,17 @@ export default function Story() {
               <span className="story__kicker">
                 Chapter 2 &middot; The development approach
               </span>
-              <h3>AI as a development tool and collaborator</h3>
+              <h3>Built with AI in the loop</h3>
               <p>
-                AI became part of the process as a development tool and
-                collaborator. AI-assisted development helped turn the original
-                idea into an actual Android application: exploring approaches,
-                drafting code and iterating through implementation.
+                AI is part of how this got made. It helped me explore
+                approaches, draft code and iterate until the idea turned into an
+                actual Android app. Think of it as a tool and a collaborator.
               </p>
               <p>
-                AI did not independently invent the entire product, and it did
-                not make every product decision. The result is a product shaped
-                by the original idea, the developer behind it and the assisted
-                development process.
+                To be clear: AI didn&rsquo;t invent the whole product on its
+                own, and it didn&rsquo;t make every decision. I shaped it around
+                the original idea, and the assisted development process helped
+                me build and refine it.
               </p>
             </div>
           </li>
@@ -129,9 +126,8 @@ export default function Story() {
               </span>
               <h3>The project in three stages</h3>
               <p>
-                The developer&rsquo;s product philosophy is easiest to describe
-                as a sequence: a problem goes in, a working Android app comes
-                out.
+                The easiest way to describe how I build: a problem goes in, a
+                working Android app comes out.
               </p>
               <div className="philosophy">
                 {PHILOSOPHY.map((step) => (
@@ -151,10 +147,10 @@ export default function Story() {
             </span>
             <div className="story__body">
               <span className="story__kicker">Chapter 4 &middot; Evolution</span>
-              <h3>The concept expanded far beyond one call</h3>
+              <h3>It grew way past one call</h3>
               <p>
-                The original concept grew into a feature-rich application. The
-                same foundation now covers scheduled calls, messaging, audio
+                One call was never going to be the whole app. The same
+                foundation now covers scheduled calls, messaging, audio
                 playback, radio, recording, automation and home-screen tools.
               </p>
               <ul className="evolution">
@@ -176,8 +172,8 @@ export default function Story() {
               <span className="story__kicker">
                 Chapter 5 &middot; Continuous improvement
               </span>
-              <h3>Still being tested, fixed and refined</h3>
-              <p>Development did not stop at the first working version. The ongoing focus is:</p>
+              <h3>Still being tested, fixed and tweaked</h3>
+              <p>The first working version was the start, not the finish line. Most of the work now goes into:</p>
               <ul className="improvements">
                 {IMPROVEMENTS.map((item) => (
                   <li key={item}>{item}</li>
@@ -185,17 +181,12 @@ export default function Story() {
               </ul>
               <p className="story__aside">
                 The December 15, 2026 Material 2015 &times; 2018 redesign
-                (v1.7.0) and the reliability pass that followed are part of
-                this ongoing work.
+                (v1.7.0) and the reliability pass that followed (v1.7.1) are
+                part of that ongoing work.
               </p>
             </div>
           </li>
         </ol>
-
-        <p className="story__placeholder">
-          Editable placeholder: personal details such as the first apps that
-          fell short, the first device and the date the project began.
-        </p>
       </div>
     </section>
   );

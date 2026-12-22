@@ -8,9 +8,9 @@ export default function Download() {
           <span className="overline">Download</span>
           <h2>Put your phone on the line</h2>
           <p>
-            Grab the latest signed release for Android 6.0 and newer from
-            GitHub Releases. Self Calling is not on Google Play. The F-Droid
-            submission is pending review, so it is not available there yet.
+            Grab the latest signed release for Android 6.0+ from GitHub
+            Releases. It&rsquo;s not on Google Play, and the F-Droid submission
+            is still in review, so it isn&rsquo;t there yet either.
           </p>
           <div className="download__actions">
             <a

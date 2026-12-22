@@ -1,7 +1,7 @@
 const QUEUE = [
   ['Intro', 'station ident'],
   ['Songs ×5', 'shuffled from the pool'],
-  ['Ads ×5', 'five ad slots'],
+  ['Ads ×5', 'yes, five ads'],
   ['Intro', 'station ident'],
   ['Songs ×5', 'shuffled again'],
   ['Company song', 'the station anthem'],
@@ -15,19 +15,20 @@ export default function Radio() {
         <div className="radio__copy">
           <header className="section__head section__head--flush">
             <span className="overline">FM Radio</span>
-            <h2 id="radio-title">A radio station inside your call</h2>
+            <h2 id="radio-title">Make a call. Turn on the radio. Hang up.</h2>
             <p>
-              FM Radio is one of Self Calling&rsquo;s most distinctive features:
-              a simulated broadcast assembled from your own audio and played
-              into the self-call. It is an FM-style experience, not a hardware
-              FM tuner.
+              That&rsquo;s the whole ritual. FM Radio is one of Self
+              Calling&rsquo;s most distinctive features: a simulated broadcast
+              assembled from your own audio and played into the self-call,
+              complete with station idents, ads and a company song. It&rsquo;s
+              an FM-style experience, not a hardware FM tuner.
             </p>
           </header>
 
           <ul className="radio__facts">
             <li>
               <strong>Stations are &ldquo;FM companies&rdquo;.</strong> Each one
-              keeps an intro, five ad slots, a company song and a pool of songs.
+              has an intro, five ad slots, a company song and a pool of songs.
             </li>
             <li>
               <strong>The show follows a script.</strong> Intro, five shuffled
@@ -36,19 +37,19 @@ export default function Radio() {
             </li>
             <li>
               <strong>You supply the audio.</strong> Import songs,
-              announcements and ads. Optional text fallbacks can be rendered to
+              announcements and ads. Optional text fallbacks can be turned into
               speech with Android&rsquo;s text-to-speech engine.
             </li>
             <li>
               <strong>It lives in the call.</strong> Playback starts when a
-              self-call connects and uses the call&rsquo;s voice audio path. The
-              ongoing notification keeps play/pause, next track and next station
-              within reach.
+              self-call connects and rides the call&rsquo;s voice audio path. The
+              notification keeps play/pause, next track and next station within
+              reach.
             </li>
             <li>
-              <strong>No antenna required.</strong> There is no FM receiver, no
-              antenna and no internet streaming &mdash; just local audio arranged
-              like a radio broadcast.
+              <strong>No antenna required.</strong> There&rsquo;s no FM
+              receiver, no antenna and no internet streaming &mdash; just local
+              audio arranged like a radio broadcast.
             </li>
           </ul>
         </div>

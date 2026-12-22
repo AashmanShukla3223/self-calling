@@ -13,13 +13,14 @@ export default function Hero() {
           <h1>
             Call yourself.
             <br />
-            <span className="accent">On your terms.</span>
+            <span className="accent">Yes, really.</span>
           </h1>
           <p className="hero__lead">
-            Self Calling turns your phone into its own caller: schedule a ring,
-            answer a text automatically, or play a voice clip, a recording or a
-            simulated FM radio station into the call. No account, no cloud, no
-            internet permission.
+            Self Calling makes your phone call itself through Android&rsquo;s
+            real calling system, so the call shows up in your actual dialer
+            instead of some fake popup. Schedule a ring, auto-reply to a text,
+            or play a voice clip, a recording or a simulated FM radio station
+            into the call. No account, no cloud, no internet permission.
           </p>
           <div className="hero__actions">
             <a className="btn btn--primary" href={RELEASES_URL}>

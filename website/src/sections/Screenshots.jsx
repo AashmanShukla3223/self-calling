@@ -45,8 +45,8 @@ export default function Screenshots() {
           <span className="overline">Screenshots</span>
           <h2 id="shots-title">Inside the app</h2>
           <p>
-            Real screens from the Android application &mdash; no mockups passing
-            as the product.
+            Real screens from the Android app &mdash; no mockups pretending to
+            be the product.
           </p>
         </header>
 
@@ -69,7 +69,7 @@ export default function Screenshots() {
           ))}
         </div>
         <p className="shots__note">
-          Captured from the Android app. The interface keeps evolving, so small
+          Straight from the Android app. The interface keeps evolving, so small
           details may differ from the latest release.
         </p>
       </div>
