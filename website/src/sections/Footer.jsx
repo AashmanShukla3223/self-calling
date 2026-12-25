@@ -9,7 +9,9 @@ export default function Footer() {
           <Logo size={24} decorative />
           <span>Self Calling</span>
         </div>
-        <p className="footer__note">Made for Android. Your app data stays on your device.</p>
+        <p className="footer__note">
+          Made for Android. Zero network permissions, zero trackers.
+        </p>
         <nav className="footer__links" aria-label="Footer">
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             GitHub
@@ -22,9 +24,8 @@ export default function Footer() {
           </a>
         </nav>
         <p className="footer__privacy">
-          The Self Calling Android app stores its data locally and has no
-          network permission. This website loads the Roboto typeface from Google
-          Fonts, which requests files from Google&rsquo;s servers.
+          MIT licensed. Both the Android app and this website make zero
+          third-party tracking or external font requests.
         </p>
       </div>
     </footer>

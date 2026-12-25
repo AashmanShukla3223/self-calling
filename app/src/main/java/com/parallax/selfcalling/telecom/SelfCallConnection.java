@@ -32,9 +32,7 @@ public class SelfCallConnection extends Connection {
 
     private static final int BASE_CAPABILITIES = Connection.CAPABILITY_SUPPORT_HOLD
             | Connection.CAPABILITY_HOLD
-            | Connection.CAPABILITY_MUTE
-            | Connection.CAPABILITY_SWAP_CONFERENCE
-            | Connection.CAPABILITY_MERGE_CONFERENCE;
+            | Connection.CAPABILITY_MUTE;
 
     /** Advertises carrier-style VT so the native dialer opens its own video call screen. */
     private static final int VIDEO_CAPABILITIES =
@@ -282,6 +280,8 @@ public class SelfCallConnection extends Connection {
             // connecting a second call puts the previous one on hold. Keep that
             // invariant so the dialer sees the standard active + held pair its
             // Merge control is built on.
+            android.util.Log.d("SelfCall", "onStateChanged: ACTIVE (inConf="
+                    + (getConference() != null) + ")");
             SelfCallRegistry.holdOtherActiveCalls(this);
         }
         SelfCallRegistry.onConnectionStateChanged(this);

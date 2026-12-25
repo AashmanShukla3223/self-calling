@@ -58,8 +58,7 @@ export default function Screenshots() {
                 alt={shot.alt}
                 width="720"
                 height="1280"
-                loading="lazy"
-                decoding="async"
+                decoding="sync"
               />
               <figcaption>
                 <strong>{shot.title}</strong>
