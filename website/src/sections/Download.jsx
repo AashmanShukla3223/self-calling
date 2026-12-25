@@ -5,7 +5,7 @@ export default function Download() {
     <section className="section" id="download">
       <div className="container">
         <div className="download">
-          <span className="overline">Download · v1.7.2</span>
+          <span className="overline">Download · v1.8.0</span>
           <h2>Put your phone on the line</h2>
           <p>
             Grab the latest signed APK (~840 KB) for Android 6.0+ from GitHub
@@ -19,7 +19,7 @@ export default function Download() {
               target="_blank"
               rel="noreferrer"
             >
-              Download v1.7.2 APK
+              Download v1.8.0 APK
             </a>
             <a
               className="btn btn--outline"

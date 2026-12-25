@@ -35,13 +35,13 @@ RepoType: git
 Repo: https://github.com/AashmanShukla3223/self-calling.git
 
 Builds:
-  - versionName: '1.7.2'
-    versionCode: 11
+  - versionName: '1.8.0'
+    versionCode: 12
     commit: 6cafa051a8928e3a81e121b60d0b44e064a17e76
     gradle:
       - fdroid
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '1.7.2'
-CurrentVersionCode: 11
+CurrentVersion: '1.8.0'
+CurrentVersionCode: 12
