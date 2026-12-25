@@ -13,6 +13,11 @@ Description: |
   SMS Auto-Reply automatically replies to incoming SMS messages with a configured
   message, either for everyone or per contact, with optional keyword triggers.
 
+  Play live microphone loopback, chained audio files, or a simulated FM radio
+  station inside the call. Optional in-app call recording saves answered calls
+  locally as 48 kHz WAV files. Presets, settings, and radio libraries can be
+  backed up and restored offline.
+
   Home screen widgets run any shortcut set with a single tap.
 
   The app is fully offline. It contains no ads, no trackers and no network
@@ -21,7 +26,7 @@ Description: |
 License: MIT
 AuthorName: Aashman Shukla
 AuthorEmail: AashmanShukla3223@users.noreply.github.com
-WebSite: https://github.com/AashmanShukla3223/self-calling
+WebSite: https://aashmanshukla3223.github.io/self-calling/
 SourceCode: https://github.com/AashmanShukla3223/self-calling
 IssueTracker: https://github.com/AashmanShukla3223/self-calling/issues
 Changelog: https://github.com/AashmanShukla3223/self-calling/releases
@@ -30,13 +35,13 @@ RepoType: git
 Repo: https://github.com/AashmanShukla3223/self-calling.git
 
 Builds:
-  - versionName: '1.4'
-    versionCode: 5
-    commit: 804517376231f52716baa54cc80fa0070a7a8308
+  - versionName: '1.8.0'
+    versionCode: 12
+    commit: 6cafa051a8928e3a81e121b60d0b44e064a17e76
     gradle:
       - fdroid
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '1.4'
-CurrentVersionCode: 5
+CurrentVersion: '1.8.0'
+CurrentVersionCode: 12

@@ -5,12 +5,12 @@ export default function Download() {
     <section className="section" id="download">
       <div className="container">
         <div className="download">
-          <span className="overline">Download</span>
+          <span className="overline">Download · v1.8.0</span>
           <h2>Put your phone on the line</h2>
           <p>
-            Grab the latest signed release for Android 6.0+ from GitHub
-            Releases. It&rsquo;s not on Google Play, and the F-Droid submission
-            is still in review, so it isn&rsquo;t there yet either.
+            Grab the latest signed APK (~840 KB) for Android 6.0+ from GitHub
+            Releases. No Google Play listing yet, and the F-Droid submission is
+            in review.
           </p>
           <div className="download__actions">
             <a
@@ -19,7 +19,7 @@ export default function Download() {
               target="_blank"
               rel="noreferrer"
             >
-              Download from GitHub
+              Download v1.8.0 APK
             </a>
             <a
               className="btn btn--outline"
@@ -32,14 +32,14 @@ export default function Download() {
           </div>
           <ul className="download__chips">
             <li className="chip">Android 6.0+</li>
-            <li className="chip">Signed APKs</li>
-            <li className="chip">No account</li>
-            <li className="chip">No ads or trackers</li>
-            <li className="chip">App data stays local</li>
+            <li className="chip">~840 KB APK</li>
+            <li className="chip">Signed releases</li>
+            <li className="chip">No third-party libs</li>
+            <li className="chip">Zero network permission</li>
           </ul>
           <p className="download__note">
-            The Android app has no network permission; its data stays on your
-            device. This website is a separate thing and loads Google Fonts.
+            Both the app and this website make zero third-party tracking or font
+            requests. Verify release APKs using GitHub Releases checksums.
           </p>
         </div>
       </div>
